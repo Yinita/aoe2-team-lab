@@ -198,7 +198,7 @@ class Session:
             # A replay result row varies by name. That one is guarded by
             # the exact filename OCR in select(). Wait for other buttons.
             extra = None
-            if stage != "launch" or actions:
+            if stage != "launch" or actions or self.config.get("search") is None:
                 x, y = pos
                 bounds = [
                     max(0, x - 29),
@@ -269,34 +269,44 @@ class Session:
     def select(self):
         if self.learn:
             calibrate.prompt(
-                "在已打开的录像浏览器中找到按录像文件名筛选的搜索框。移到框中按 F8。程序将填入目标局号。"
+                "有文件名搜索栏时，移到框中按 F8，由程序搜索。\n"
+                "无法搜索文件名时，切到录像浏览器后按 F9。每局手选录像，程序核对局号并从固定播放按钮开始。"
             )
-            _, w, pos = key_event()
+            key, w, pos = key_event((F8, F9))
             screen = winui.capture(w["hwnd"])
             box = calibrate.region(
                 screen, "框选录像浏览器固定标题，不要框选搜索内容、动态列表或账号"
             )
             self.anchor("browser", w, screen, box)
-            self.config["search"] = pos
+            self.config["search"] = pos if key == F8 else None
             w = ready(signature(w))
         else:
             w, _ = self.anchor("browser", None, None)
-        hwnd = w["hwnd"]
-        winui.click(hwnd, *self.config["search"])
-        pause(0.25)
-        winui.hotkey(hwnd, "ctrl+a")
-        winui.write_digits(hwnd, self.mid)
-        pause(1.5)
-        if self.learn:
-            screen = winui.capture(hwnd)
-            self.config["idbox"] = calibrate.region(
-                screen,
-                "框选结果列表第一行文件名中纯数字的九位局号。不能框搜索框或文件扩展名。",
+        if self.config["search"] is None:
+            calibrate.prompt(
+                f"请手动选中 #{self.mid}，确认选中项显示该局号和固定播放按钮。暂勿播放。移到空白处按 F8。"
             )
-        for _ in range(10):
-            w = ready(signature(w))
+            _, current, _ = key_event()
+            need(signature(current) == signature(w), "请回到原录像浏览器")
+            w, screen = self.anchor_checked()
+            self.config["idbox"] = calibrate.region(
+                screen, "只框选已选录像的九位数字局号。不可框选搜索框或其他行。"
+            )
+        else:
             hwnd = w["hwnd"]
-            screen = winui.capture(hwnd)
+            winui.click(hwnd, *self.config["search"])
+            pause(0.25)
+            winui.hotkey(hwnd, "ctrl+a")
+            winui.write_digits(hwnd, self.mid)
+            pause(1.5)
+            if self.learn:
+                screen = winui.capture(hwnd)
+                self.config["idbox"] = calibrate.region(
+                    screen,
+                    "框选结果列表第一行文件名中纯数字的九位局号。不能框搜索框或文件扩展名。",
+                )
+        for _ in range(10):
+            w, screen = self.anchor_checked()
             value = self.ocr.read(screen, [self.config["idbox"]])[0]
             if value.replace(" ", "").strip() == self.mid:
                 self.snap("browser.png", screen)
@@ -304,13 +314,25 @@ class Session:
                 return
             pause(0.6)
         raise RuntimeError(
-            "未在搜索结果中读到正确局号。请刷新录像目录、确认文件名可见或重新定位。"
+            "未在录像浏览器中读到正确局号。请刷新、确认文件名可见或用菜单 7 重新定位。"
         )
 
+    def anchor_checked(self):
+        browser = self.config["browser"]
+        w, screen = frozen(browser["window"])
+        need(agrees(screen, browser["guard"]), "录像浏览器标志变化，请重新定位")
+        return w, screen
+
     def watch(self):
+        action = (
+            "在已选中本局的页面点固定播放按钮，不要再点列表行。"
+            if self.config["search"] is None
+            else "选择当前唯一录像并开始播放。"
+        )
         w, png = self.actions(
             "launch",
-            "选择当前唯一录像并开始播放。如需加速，等回放正常后点击加速按钮。游戏时钟可见并开始走动后按 F9。遇到不兼容提示请按 F12 停止。",
+            action
+            + "如需加速，等回放正常后点击加速按钮。游戏时钟可见并开始走动后按 F9。遇到不兼容提示请按 F12 停止。",
         )
         start_frame = time.monotonic()
         if self.learn:
