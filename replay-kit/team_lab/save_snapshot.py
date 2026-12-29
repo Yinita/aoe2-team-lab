@@ -87,6 +87,16 @@ def _stats(rows, roster):
     """Verify nonnegative counts, redundant totals and bilateral attribution."""
     n = len(rows)
     _require(3 <= n <= 9 and len(roster) + 1 == n, "DE 存档阵容异常")
+    profiles = {p["number"]: str(p["profile"]) for p in roster}
+    _require(
+        set(profiles) == set(range(1, n))
+        and len(set(profiles.values())) == len(roster)
+        and all(
+            uid.isdecimal() and 0 < int(uid) < 0xFFFFFFFF for uid in profiles.values()
+        )
+        and len({p["team"] for p in roster}) == 2,
+        "DE 存档对手席位、账号或分队异常",
+    )
     fields = (20, 41, 43, 154, 155, 240)
     for seat, row in enumerate(rows):
         _require(
@@ -129,7 +139,23 @@ def _stats(rows, roster):
             "DE 存档人口、单位价值或累计资源字段不符",
         )
         enemies = [q["number"] for q in roster if q["team"] != p["team"]]
-        players[str(p["profile"])] = {
+        # Preserve measured 0/0 pairings. A conversion, friendly fire or
+        # Gaia casualty must not be attributed to a hypothetical opponent.
+        others = set(range(n)).difference(enemies)
+        matchups = {
+            profiles[j]: {"kills": int(a[300 + j]), "deaths": int(a[325 + j])}
+            for j in enemies
+        }
+        _require(
+            len(enemies) * 2 == len(roster)
+            and sum(v["kills"] for v in matchups.values())
+            == a[20] - sum(a[300 + j] for j in others)
+            and sum(v["deaths"] for v in matchups.values())
+            == a[154] - a[240] - sum(a[325 + j] for j in others),
+            "DE 存档对敌战损与全局战损不一致",
+        )
+        players[profiles[seat]] = {
+            "matchups": matchups,
             "slot": seat,
             "kills": int(a[20]),
             "losses": int(a[154]),
@@ -152,6 +178,13 @@ def _stats(rows, roster):
             "enemy_units_value_killed": None,
             "units_value_lost": None,
         }
+    for uid, record in players.items():
+        for enemy, pair in record["matchups"].items():
+            _require(
+                players[enemy]["matchups"].get(uid)
+                == {"kills": pair["deaths"], "deaths": pair["kills"]},
+                "DE 存档敌方归因不一致",
+            )
     return players
 
 

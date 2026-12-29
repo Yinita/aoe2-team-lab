@@ -4,8 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>团战录像库 · 帝国时代 II</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="pro.css?v=4"><link rel="stylesheet" href="archive.css?v=6">
-<script defer src="archive-data.js?v=6"></script><script defer src="archive-model.js?v=6"></script><script defer src="archive-analysis.js?v=6"></script><script defer src="archive.js?v=6"></script>
+<link rel="stylesheet" href="pro.css?v=4"><link rel="stylesheet" href="archive.css?v=7">
+<script defer src="archive-data.js?v=7"></script><script defer src="archive-model.js?v=7"></script><script defer src="archive-analysis.js?v=7"></script><script defer src="archive.js?v=7"></script>
 </head>
 <body>
 <header><div class="wrap top">
@@ -17,15 +17,20 @@
     <div><div class="tag">AGE OF EMPIRES II　 /　REPLAY ARCHIVE</div>
       <h1>团战录像库</h1><p id="overview" role="status">正在读取本地赛事索引…</p>
     </div>
-    <div><a href="?match=512216798#archive-saves">Yo 的真实战损与军队价值 ↗</a><br><a href="?match=493892817#detail">火车与旋律的游牧交手 ↗</a></div>
+    <div><a href="?match=512216798#archive-saves">Yo 的非洲林中空地存档 ↗</a><br><a href="?match=503849810#archive-saves">旋律的联赛阿拉伯存档 ↗</a><br><a href="?match=493892817#detail">火车与旋律的游牧交手 ↗</a></div>
   </div>
   <noscript>请启用 JavaScript 查看逐局数据。</noscript>
   <div id="library" hidden>
     <div id="pools" role="group" aria-label="选择比赛范围"></div>
     <div class="row key">
-      <span>上方只计有对局号的比赛。有曲线的场次也计入有指令的场次。</span>
+      <span>按有编号的记录统计。续局仅展示接续后的库存，原段不计分。</span>
       <button id="unlinked" type="button"></button>
     </div>
+    <section class="box saves-summary" aria-label="存档实测" id="snapshot-index" hidden>
+      <div class="row"><h2>存档实测</h2><button id="only-saved" type="button">只看有存档的比赛 ↓</button></div>
+      <p id="snapshot-coverage" class="note"></p>
+      <div id="save-links"></div>
+    </section>
     <div class="panes">
       <aside class="box" id="browse" aria-label="浏览比赛">
         <div class="search">
@@ -42,7 +47,7 @@
           </div>
           <div class="row list-meta"><output id="found" aria-live="polite"></output><span>批量导出 CSV</span></div>
           <div class="batch">
-            <button id="list-csv">清单 ↓</button><button id="batch-commands">指令 ↓</button><button id="batch-stock">库存 ↓</button>
+            <button id="list-csv">清单 ↓</button><button id="batch-commands">指令 ↓</button><button id="batch-stock">库存 ↓</button><button id="batch-saves">存档 ↓</button>
           </div>
         </div>
         <div id="results"></div>
@@ -89,8 +94,8 @@
       <summary>数据范围、状态和统计口径</summary>
       <p>高分团排限定八人赛前分均不低于 1,800 的 4v4。分数门槛无法辨别所有陪打关系。职业赛和表演赛各自列出。覆盖率只统计这份样本内能定位对局号的比赛，不代表所有线上的比赛。无对局号的赛程可以单独检索。</p>
       <p>库存曲线来自 DE 录像在各同步时刻记录的食物、木材、黄金、石料余额合计。连线只显示走势。移动鼠标、点按图表或拖动滑块都可读取原始时点。打开时优先定位到第 20 分钟及以前最近的观测。最后一个时点可能早于比赛结束。</p>
-      <p>有指令的比赛可查看升代完成时间、有效操作频率和可核验的进贡数据。eAPM 指每分钟有效操作次数，不同解析来源的去重规则可能有差异。进贡按指令本金计算，不含手续费。库存 CSV 包含所有参赛者的逐时点读数，指令 CSV 中的升代时间以游戏秒计。缺失项在网页上显示为横杠，导出时留空。批量导出覆盖符合筛选条件的所有页。指令与库存文件只导出已有该项数据的场次。批量库存表每名选手每个时点占一行，按局号、队伍和队内序号关联指令表。</p>
-      <p>已恢复对局以两段相同的游戏标识、地图、文明和席位为依据。恢复时点之前只取原录像，恢复后使用续局，排除重叠时段。胜方以续局终局为准。已并入续局的原文件仅作来源记录。未找到录像只描述已检查的视角。待查包含尚未处理或仍需补查的比赛。未通过核验的记录保留赛程，不展示存疑数据。匿名队员的编号只用于区分本场队友。</p>
+      <p>有指令的比赛可查看升代完成时间、有效操作频率和可核验的进贡数据。eAPM 指每分钟有效操作次数，不同解析来源的去重规则可能有差异。进贡按指令本金计算，不含手续费。库存 CSV 包含所有参赛者的逐时点读数，指令 CSV 中的升代时间以游戏秒计。缺失项在网页上显示为横杠，导出时留空。批量导出覆盖符合筛选条件的所有页。存档表中，每个时点单列距录像终局的毫秒数，军队价值 0 表示未发现存活军队，空白表示证据不足。指令与库存文件只导出已有该项数据的场次。批量库存表每名选手每个时点占一行，按局号、队伍和队内序号关联指令表。</p>
+      <p>标有“仅恢复段”的录像不包含前半局，其存档仍保留上半局累计值。已接续的完整对局以两段相同的游戏标识、地图、文明和席位为依据。恢复时点之前只取原录像，恢复后使用续局，排除重叠时段。胜方以续局终局为准。已并入续局的原文件仅作来源记录。未找到录像只描述已检查的视角。待查包含尚未处理或仍需补查的比赛。未通过核验的记录保留赛程，不展示存疑数据。匿名队员的编号只用于区分本场队友。</p>
       <p>存档核验包括个人与对手的击杀、归属及损失矩阵，玩家席位、时钟与原始录像逐一比对。<a href="https://ugc.aoe2.rocks/general/resources/resources/">游戏属性字典 ↗</a>　<a href="#archive-validation">查看分池回测 ↓</a></p>
       <p><a href="evidence.html#stock">查看独立样本校验 ↗</a>　<a href="https://github.com/Yinita/aoe2-team-lab/tree/main/replay-kit">查看录像解析代码 ↗</a></p>
     </details>

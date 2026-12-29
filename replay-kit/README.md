@@ -10,7 +10,7 @@ python3 -B scan.py /path/to/recordings --out /path/to/private-audit
 
 每份结果以原始录像 SHA-256 命名。完整录像会输出游戏时钟和各席位库存。SYNC_ONLY 代表未取得通过校验的中途存档。DE_RESTORE 对应非零时钟开局，保留 start_ms 与 end_ms，不把片段当完整比赛。DE_RESTORE 和 DE_SAVE 的 snapshots 数组另有存档时点战损、累计采集和可核实的军队价值。含账号的输出仅供本机核验。遇到不一致、未适配版本或缺终局的录像会报告 unverified，其他文件继续处理。
 
-[查看 #512216798 存档](https://yinita.github.io/aoe2-team-lab/archive.html?match=512216798#archive-saves)。核对存档链、时间、账号、分队和敌我双方归属矩阵。资源来自 [DE 属性字典](https://ugc.aoe2.rocks/general/resources/resources/) 的 166 至 169 号累计值。军队按存活实体在该帧的玩家或特例单位原型重造成本求和，四资源等权，核对总人口和军事、经济人口。第 164 号包含经济单位，单列。旧版本或人口、兵种、价格核对不全时相应价值为空。存档点可能早于比赛结束。举例的游牧 #493892817 两个可用视角均无中途存档。
+[查看 #512216798 存档](https://yinita.github.io/aoe2-team-lab/archive.html?match=512216798#archive-saves)。核对存档链、时间、账号、分队和敌我双方归属矩阵。资源来自 [DE 属性字典](https://ugc.aoe2.rocks/general/resources/resources/) 的 166 至 169 号累计值。军队按存活实体在该帧的玩家或特例单位原型重造成本求和，四资源等权，核对总人口和军事、经济人口。第 164 号包含经济单位，单列。旧版本或人口、兵种、价格核对不全时相应价值为空。存档点可能早于比赛结束。matchups 按敌方账号拆分击杀与战损，招降另记。army_check_method 为 live 时按存活实体直接核对，live_with_dying 时剔除了已死亡且仍计入分类人口的单位。扫描目录时不同文件单独输出，不能直接汇总恢复局和前段的计数。以 #503849810 为例，实际恢复到 12:03.306，原段 12:10.470 的存档已被回滚。举例的游牧 #493892817 两个可用视角均无中途存档。
 
 ## 首批 11 场的 Windows 交接
 

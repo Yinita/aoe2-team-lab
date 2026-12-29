@@ -35,7 +35,11 @@
 
 ## 存档、库存与单局证据
 
-[Yo 的非洲林中空地 4v4](https://yinita.github.io/aoe2-team-lab/archive.html?match=512216798#archive-saves) 是第一场从 DE 录像内嵌存档恢复的战斗与经济数据。游戏时钟 45:48.043，距终局 4.780 秒。Yo 击杀 91、被敌军击杀 63、累计采集 62,667.59，军事单位重造成本 6,180。该时点八人收支与战损分别核对，军队价值有五人通过人口与原型价格核验。其余留空。
+[Yo 的非洲林中空地 4v4](https://yinita.github.io/aoe2-team-lab/archive.html?match=512216798#archive-saves) 是第一场从 DE 录像内嵌存档恢复的战斗与经济数据。游戏时钟 45:48.043，距终局 4.780 秒。Yo 击杀 91、被敌军击杀 63、累计采集 62,667.59，军事单位重造成本 6,180。该时点八人收支与战损分别核对，八人的军队价值均通过人口与原型价格核验。按对手交叉核对，Yo 对瓦兰吉人 88 杀 / 63 损，对高丽 3 杀 / 0 损。
+
+[旋律的联赛阿拉伯 3v3](https://yinita.github.io/aoe2-team-lab/archive.html?match=503849810#archive-saves) 从 12:03.306 恢复，旋律使用印加，击杀 2、被敌军击杀 4、累计采集 3,975.94，十名弓箭手的重造成本 700。原段 #503844757 与续局标识相同，原段另有 12:10.470 的存档，已超出实际恢复时点，不计入正式数据。不同比赛、时间和角色的快照并不适合直接排名。
+
+[按存档筛选并导出全部实测](https://yinita.github.io/aoe2-team-lab/archive.html?state=saved#browse)。军队重造成本核验中，先检查总人口和存活单位，再核对分类人口。包括展开及打包的巨型投石机，两种形态均核验训练建筑和重造成本。若死亡中的单位仍计入分类人口，仅在对应实体有死亡原型且逐类一致时剔除，保留原始分类读数及剔除数。live 表示人口直接核对通过，live_with_dying 表示另行核对了死亡实体。单挑对照只验证了计数滞后现象，不能视为团战全体单位价格的外部真值。
 
 [另一场游牧](https://yinita.github.io/aoe2-team-lab/archive.html?match=487751525#archive-saves) 也有局中存档，时钟为 45:25.081，距终局 12.913 秒。该局参赛者不含 Yo 或旋律。两局赛事的续局文件还提供了[黑森林](https://yinita.github.io/aoe2-team-lab/archive.html?match=386647206#archive-saves)与[卫城](https://yinita.github.io/aoe2-team-lab/archive.html?match=494788250#archive-saves)的恢复时点。
 

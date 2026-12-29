@@ -27,7 +27,10 @@ _RESOURCES = ("food", "wood", "stone", "gold")
 # Only classes corroborated by SAGE and known DE records. Explicit unit
 # exceptions cover siege; civilians must also reconcile against #37.
 _MILITARY = {0, 6, 12, 18, 36, 47}
-_LIVESTOCK = {594, 1060, 1243, 1963, 2590}
+_LIVESTOCK = {594, 705, 1060, 1243, 1245, 1598, 1600, 1963, 2590}
+_SHIPS = {539, 831, 1103, 2626}
+_CIVILIAN_SHIPS = {(20, 545), (21, 13), (21, 2630)}
+_TREBUCHETS = {42: (54, b"TREBU"), 331: (51, b"PTREB")}
 
 
 def _check(ok):
@@ -87,6 +90,41 @@ def _master(block, uid):
     return group, label, price
 
 
+def _trebuchet(block, uid, build):
+    """DE stores both forms as buildings. Require matching player-local
+    prices, one population, the Castle producer and both prototype names.
+    """
+    _check(build in (133431, 179158, 180059, 185872))
+    early = build == 133431
+    values = set()
+    for form, (group, label) in _TREBUCHETS.items():
+        key = b"\x21\x16\x50" + struct.pack("<h", form)
+        start = block.index(key) + 2
+        _check(block.find(key, start) < 0)
+        end = block.index(b"\x21\x16", start)
+        _check(300 < end - start < 1000)
+        _check(struct.unpack_from("<5h", block, start + 1) == (form,) * 4 + (group,))
+        pop = start + (34 if early else 30)
+        _check(block[pop : pop + 14] == _POP)
+        name = start + (94 if early else 141)
+        _check(block[name : name + 9] == b"\x60\x0a\x05\x00" + label)
+        cost = end - (102 if early else 224 if build == 185872 else 153)
+        if early:
+            _check(struct.unpack_from("<h6xh", block, cost + 18) == (50, 82))
+        else:
+            _check(struct.unpack_from("<3h", block, cost + 18) == (1, 50, 82))
+        fields = _PRICE.unpack_from(block, cost)
+        _check(fields[::3] == (1, 3, 4))
+        if build == 185872:
+            check = _CHECK.unpack_from(block, end - 108)
+            _check(fields == tuple(check[i] for i in (3, 0, 6, 4, 1, 7, 5, 2, 8)))
+            other = 331 if form == 42 else 42
+            _check(struct.unpack_from("<h", block, end - 45)[0] == other)
+        values.add(_price(fields))
+    _check(len(values) == 1)
+    return (*_TREBUCHETS[uid], values.pop())
+
+
 # Older DE saves store no duplicated cost vector. Constrain the spawn
 # building by unit family, check the explicit population charge, compare
 # upgraded unit prices with the current tech-level master, and reject
@@ -99,9 +137,11 @@ _SOURCES = {
     12: {101, 82},
     13: {49},
     18: {104},
+    20: {45},
     22: {45},
     23: {82},
     36: {82, 87},
+    43: {-1},
     44: {87},
     47: {101},
     55: {49},
@@ -130,6 +170,7 @@ def _earlier(block, uid, build):
         if group == 58 and uid in _LIVESTOCK:
             if uid == 1963:
                 _check(block[start + 129 : start + 139] == b"\x60\x0a\x06\x00LLAMAB")
+            _check(_POP not in block[start + 30 : start + 51])
             return current, group, ()
         _check(
             block[start + (34 if early else 30) : start + (48 if early else 44)] == _POP
@@ -154,8 +195,21 @@ def _earlier(block, uid, build):
     if current != uid:
         # Scout cavalry retains its scout group after the light cavalry
         # upgrade, while the dedicated upgraded template is regular cavalry.
-        actual_group = 12 if (uid, current, group) == (448, 546, 47) else group
+        scout = uid == 448 and group == 47 and current in (441, 546)
+        actual_group = 12 if scout else group
         _check(lookup(current) == (current, actual_group, price))
+    if (group, uid) == (43, 286):
+        # A relic carrier cannot be trained directly. Require this player's
+        # actual monk price to agree before valuing the carrier.
+        _check(lookup(125) == (125, 18, price))
+    if (group, uid) == (21, 2630):
+        # This version of the mgz dictionary lacks the whaling ship.
+        offset = block.index(_MASTER + struct.pack("<h", uid)) + 2 + 129
+        _check(
+            current == uid
+            and block[offset : offset + 16] == b"\x60\x0a\x0c\x00WHALING_SHIP"
+        )
+        return group, b"WHALING_SHIP", price
     if group == 58 and uid == 1963:
         return group, b"LLAMAB", ()
     name = _labels().get(str(current))
@@ -189,17 +243,24 @@ def _override(obj, uid, group, masters):
 
 
 def _entities(state, seat, start, end, build=185872):
-    # Match active, living type-70 objects, including garrisoned units.
+    # Match type 70 (including garrisoned units) and only the two verified
+    # population-bearing trebuchet forms from the type 80 building list.
     # Require real ids, this owner, positive hp, no doppelganger, and
     # ordinary map coordinates. Keep dead, transient and shadow copies out.
     pattern = re.compile(
-        bytes((70, seat)) + rb".{12}[\x01\x02][\x00\x01]\x00[\x00\x01]", re.DOTALL
+        b"(?:"
+        + bytes((70, seat))
+        + rb".{12}|"
+        + bytes((80, seat))
+        + rb"(?:\x2a\x00|\x4b\x01).{10})"
+        + rb"[\x01\x02][\x00\x01]\x00[\x00\x01]",
+        re.DOTALL,
     )
     army = []
     for m in pattern.finditer(state, start, end):
         off = m.start()
-        _, _, uid, _, garrison, hp, status, _, _, _, oid, _, x, y, z = _OBJ.unpack_from(
-            state, off
+        kind, _, uid, _, garrison, hp, status, _, _, _, oid, _, x, y, z = (
+            _OBJ.unpack_from(state, off)
         )
         if not (
             0 < oid < 2**30
@@ -210,7 +271,7 @@ def _entities(state, seat, start, end, build=185872):
             and -256 <= z < 256
         ):
             continue
-        _check(uid > 0 and status == 2)
+        _check(uid > 0 and status == 2 and ((kind == 80) == (uid in _TREBUCHETS)))
         # The actor can contain a list of cooperating entity ids, notably
         # for groups of builders. DE 63 predates two additional flags.
         relative = 74 if build == 133431 else 76
@@ -220,8 +281,9 @@ def _entities(state, seat, start, end, build=185872):
         variant = state[marker : marker + 4]
         _check(variant in (b"\x01\0\0\0", b"\x01\0\x01\x01", b"\x01\0\0\x01"))
         if variant == b"\x01\x00\x00\x01":
-            _check(build == 133431 and uid == 212)
+            _check((build, uid) in ((133431, 212), (179158, 214)))
         override = variant[2]
+        _check(not override or kind == 70)
         if override and uid not in _LIVESTOCK:
             _check(n == 0 and build in (185872, 188329))
         army.append((oid, uid, state[off : min(end, off + 1024)] if override else None))
@@ -229,8 +291,73 @@ def _entities(state, seat, start, end, build=185872):
     return army
 
 
-def _measure(actors, seat, stats, master, owners):
-    _check(stats.get("population_reconciled"))
+def _dying(state, seat, start, end, block, build):
+    """Identify death animations independently of the player counters.
+
+    An inline, population-bearing prototype must repeat both the unit ID
+    and the player's internal name. A zero-HP object alone is insufficient.
+    """
+    pattern = re.compile(
+        bytes((70, seat)) + rb".{8}\x00{4}[\x04\x05]\x00{3}", re.DOTALL
+    )
+    early = build == 133431
+    result = []
+    for match in pattern.finditer(state, start, end):
+        off = match.start()
+        _, _, uid, _, garrison, _, _, _, _, _, oid, _, x, y, z = _OBJ.unpack_from(
+            state, off
+        )
+        if not (
+            0 < oid < 2**30
+            and -1 <= garrison < 2**30
+            and -1 <= x < 512
+            and -1 <= y < 512
+            and -256 <= z < 256
+        ):
+            continue
+        marker = off + (74 if early else 76)
+        _check(struct.unpack_from("<I", state, marker - 12)[0] == 0)
+        _check(uid > 0 and state[marker : marker + 4] == b"\x01\x01\x01\x00")
+        inline = marker + 4
+        _check(state[inline : inline + 3] == struct.pack("<Bh", 70, uid))
+        pop = inline + (141 if early else 137)
+        _check(state[pop : pop + 14] == _POP)
+        pos = block.index(_MASTER + struct.pack("<h", uid)) + 2
+        _check(block[pos + 9 : pos + 11] == state[inline + 11 : inline + 13])
+        label = pos + (94 if early else 129)
+        size = struct.unpack_from("<H", block, label + 2)[0]
+        _check(block[label : label + 2] == b"\x60\x0a" and 0 < size < 128)
+        expected = block[label : label + 4 + size] + struct.pack("<hh", uid, uid)
+        at = pop + 44
+        _check(at + len(expected) <= end and state[at : at + len(expected)] == expected)
+        result.append((oid, uid))
+    return result
+
+
+def _civilian(group, uid):
+    if group == 4 or uid in (17, 128) or (group, uid) in _CIVILIAN_SHIPS:
+        return True
+    _check(
+        group in _MILITARY
+        or (group == 22 and uid in _SHIPS)
+        or (uid in _TREBUCHETS and group == _TREBUCHETS[uid][0])
+        or (group, uid)
+        in {
+            (55, 279),
+            (13, 1904),
+            (13, 36),
+            (13, 280),
+            (13, 1258),
+            (44, 5),
+            (23, 1126),
+            (43, 286),
+        }
+    )
+    return False
+
+
+def _measure(actors, seat, stats, master, owners, lag=(0, 0)):
+    _check(stats.get("population_reconciled") == (lag == (0, 0)))
     counts = Counter()
     eco = military = 0
     for oid, uid, custom in actors:
@@ -238,29 +365,16 @@ def _measure(actors, seat, stats, master, owners):
         group, name, price = master(seat, uid)
         if group == 58:
             continue
-        if group == 4 or uid in (13, 17, 128):
+        if _civilian(group, uid):
             eco += 1
             continue
-        _check(
-            group in _MILITARY
-            or (group, uid)
-            in {
-                (55, 279),
-                (13, 1904),
-                (13, 36),
-                (13, 280),
-                (44, 5),
-                (22, 539),
-                (23, 1126),
-            }
-        )
         if custom:
             group, name, price = _override(custom, uid, group, master(None, uid))
         military += 1
         counts[uid, name.decode("ascii"), price, bool(custom)] += 1
     _check(
-        military == stats["military_population"]
-        and eco == stats["civilian_population"]
+        military + lag[1] == stats["military_population"]
+        and eco + lag[0] == stats["civilian_population"]
         and eco + military == stats["population"]
     )
     units = []
@@ -281,7 +395,14 @@ def _measure(actors, seat, stats, master, owners):
 def attach(state, players):
     """Add per-seat composition and total to validated save_snapshot player rows."""
     for s in players.values():
-        s.update(army_checked=False, army_value=None, army_units=[])
+        s.update(
+            army_checked=False,
+            army_value=None,
+            army_units=[],
+            army_check_method=None,
+            dying_civilians=None,
+            dying_military=None,
+        )
     if len(state) < 20:
         return
     build = struct.unpack_from("<I", state, 16)[0]
@@ -293,6 +414,7 @@ def attach(state, players):
         return
     blocks = {}
     actors = {}
+    dying = {}
     owners = Counter()
     for seat in byslot:
         start = edges[seat] + 601 * 8
@@ -301,14 +423,19 @@ def attach(state, players):
             continue
         blocks[seat] = state[start : positions[0]]
         try:
-            actors[seat] = _entities(state, seat, *positions, build=build)
+            living = _entities(state, seat, *positions, build=build)
+            dying[seat] = _dying(state, seat, *positions, blocks[seat], build)
         except (ValueError, struct.error):
             continue
-        owners.update(oid for oid, _, _ in actors[seat])
+        actors[seat] = living
+        owners.update(oid for oid, _, _ in living)
+        owners.update(oid for oid, _ in dying[seat])
 
     @cache
     def master(seat, uid):
         if seat is not None:
+            if uid in _TREBUCHETS:
+                return _trebuchet(blocks[seat], uid, build)
             if build in (133431, 179158, 180059):
                 return _earlier(blocks[seat], uid, build)
             return _master(blocks[seat], uid)
@@ -323,11 +450,21 @@ def attach(state, players):
     for seat, objects in actors.items():
         stats = byslot[seat]
         try:
-            units = _measure(objects, seat, stats, master, owners)
+            civilians = 0
+            for oid, uid in dying[seat]:
+                _check(owners[oid] == 1)
+                civilians += _civilian(master(seat, uid)[0], uid)
+            military = len(dying[seat]) - civilians
+            units = _measure(
+                objects, seat, stats, master, owners, (civilians, military)
+            )
         except (ValueError, struct.error):
             continue
         stats.update(
             army_checked=True,
+            army_check_method="live_with_dying" if dying[seat] else "live",
+            dying_civilians=civilians,
+            dying_military=military,
             army_units=units,
             army_value=sum(u["count"] * u["cost"] for u in units),
         )

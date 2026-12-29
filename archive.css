@@ -123,9 +123,15 @@
   .pool{padding:9px}
   #library .compare select{font-weight:500}
 }
-.batch{display:grid;grid-template-columns:repeat(3,1fr);margin-top:6px;background:#f1f6f1;border-radius:6px;align-items:center}
+.batch{display:grid;grid-template-columns:repeat(2,1fr);margin-top:6px;background:#f1f6f1;border-radius:6px;align-items:center}
 .batch button{padding:6px 0}
-.batch button+button{border-left:1px solid var(--line)}
+.batch button:nth-child(even){border-left:1px solid var(--line)}
+.saves-summary{margin:0 0 18px;padding:15px 20px}
+.saves-summary .row{flex-wrap:wrap;gap:4px 12px}
+.saves-summary .note{margin:5px 0 10px}
+#save-links{display:flex;gap:6px 20px;flex-wrap:wrap;font-size:13px}
+#save-links a{font-variant-numeric:tabular-nums}
+@media(max-width:520px){.saves-summary{padding:12px}#save-links{gap:6px 12px}}
 #players td:nth-child(2),#players th:nth-child(2){background:inherit}
 #players th:nth-child(2){background:#f2f5f0}
 #players td:first-child{max-width:min(170px,44vw);overflow-wrap:anywhere;white-space:normal}

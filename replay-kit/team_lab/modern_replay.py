@@ -164,7 +164,7 @@ def _header(handle, *, anonymous=False, chapter=None, identity=None):
     if (chapter is not None and pointer) or identity is not None:
         from mgz.fast.header import parse_de
 
-        if pointer and (pointer < handle.tell() or (save != 68.9 and build != 179158)):
+        if pointer and (pointer < handle.tell() or (save != 68.9 and save != 68.0)):
             raise ValueError("未支持的中途存档格式")
         # Decode the variable-length DE settings with mgz 1.8.51. Only its
         # input copy omits the extra per-player strings absent in that schema.
@@ -189,10 +189,10 @@ def _header(handle, *, anonymous=False, chapter=None, identity=None):
         if chapter is not None and pointer:
             from uuid import UUID
 
-            # The save-dependent trailer in 179158 starts 66 bytes before
+            # The save-dependent trailer in 68.0 starts 66 bytes before
             # the settings end (8 bytes for 68.9). The game GUID, full lobby
             # and player records must remain in the exact prefix comparison.
-            stop = anchor - (66 if build == 179158 else 8)
+            stop = anchor - (66 if save == 68.0 else 8)
             if start_ms or raw[stream.tell() : stop].count(UUID(de["guid"]).bytes) != 1:
                 raise ValueError("初始存档状态异常")
             chapter.update(

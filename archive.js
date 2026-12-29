@@ -39,22 +39,40 @@
   }))
   const matches = rows.filter(linked)
   const unlinked = rows.length - matches.length
+  const saves = matches.filter(g=>g.saves?.length)
+  if (saves.length) {
+    const frames=saves.flatMap(g=>g.saves), seats=frames.flatMap(s=>s.players)
+    const n=seats.filter(p=>Number.isFinite(p.army_value)).length
+    $('snapshot-index').hidden=false
+    txt('snapshot-coverage',saves.length+' 场比赛，共 '+frames.length+' 个时点，'+seats.length+' 条选手战损与采集记录，其中 '+n+' 条可核实存活军队价值。快照截至保存时刻，缺失值留空。')
+    for(const g of saves) {
+      const a=make('a',g.map+' · '+clock(g.saves[0].time)+' ↗')
+      a.href='?match='+encodeURIComponent(g.mid)+'#archive-saves'
+      a.title='#'+g.mid+' '+g.event
+      $('save-links').append(a)
+    }
+    $('only-saved').onclick=()=>{
+      reset('saved')
+      $('browse').scrollIntoView({block:'start'})
+    }
+  }
   const pilotId = '493892817'
   const target = String(new URLSearchParams(location.search).get('match') || pilotId)
   const lookup = $('lookup'), state = $('state'), map = $('map')
   const pageSize = 7
   let pool = 'all', results = [], page = 0, current, roster = []
   const pilot = rows.find(g => String(g.mid) === target) || rows.find(g => String(g.mid) === pilotId) || rows[0]
+  if (new URLSearchParams(location.search).get('state')==='saved') state.value='saved'
   if (!linked(pilot)) state.value = 'unlinked'
   const inPool = (g, kind) => kind === 'all' || g.pool === kind
-  txt('overview', '截至 ' + data.asof + '，共定位 ' + number(matches.length) + ' 场团战。高分团排要求八人赛前分均达 1,800。')
+  txt('overview', '截至 ' + data.asof + '，共定位 ' + number(matches.length) + ' 条记录，合并中断段后为 ' + number(matches.filter(g=>g.status!=='stopped').length) + ' 场团战。高分团排要求八人赛前分均达 1,800。')
   $('library').hidden = false
   for (const [kind,label] of Object.entries(pools)) {
     const group = matches.filter(g => inPool(g,kind))
     const button = make('button','','pool')
     button.dataset.pool = kind
     const top = make('div','','row'), counts = make('div','','row counts')
-    top.append(make('strong',label),make('span',number(group.length)+' 场'))
+    top.append(make('strong',label),make('span',number(group.length)+' 条'))
     for (const [name, count] of [['有指令',group.filter(hasCommands).length],['有曲线',group.filter(g => hasChart(g)).length]]) {
       const element = make('span')
       element.append(make('b',number(count)),name)
@@ -98,6 +116,7 @@
       ['list-csv','清单',results.length],
       ['batch-commands','指令',results.filter(hasCommands).length],
       ['batch-stock','库存',results.filter(g => hasChart(g)).length],
+      ['batch-saves','存档',results.filter(g=>g.saves?.length).length],
     ]) {
       $(id).disabled = total === 0
       txt(id,label + ' ' + number(total) + ' ↓')
@@ -109,7 +128,7 @@
     pageView()
   }
   function status(node,g) {
-    node.textContent = labels[g.status]
+    node.textContent = g.status==='restored' && !g.prior ? '仅恢复段' : g.saves?.length && g.status==='sync' ? '有存档' : labels[g.status]
     node.dataset.state = g.status
   }
   function pageView() {
@@ -191,7 +210,8 @@
       $('no-chart').append(link)
       txt('footnote','同一场比赛仅保留恢复后确认的胜负。')
     }
-    if (g.status==='restored') txt('footnote','已续接 #'+g.prior+' 的库存记录。游戏时钟 '+stamp(g.resume)+' 起采用恢复后的录像，重叠读数已剔除。该局未用于指令与库存相关性回测。')
+    if (g.status==='restored' && !g.prior) txt('footnote','只有恢复后的录像，存档时钟为 '+stamp(g.resume)+'。曲线从此后的第一个同步点开始，不补写前半局。该局不纳入指令与库存回测。')
+    if (g.status==='restored' && g.prior) txt('footnote','已续接 #'+g.prior+' 的库存记录。游戏时钟 '+stamp(g.resume)+' 起采用恢复后的录像，重叠读数已剔除。该局未用于指令与库存相关性回测。')
     $('commands-csv').hidden = !hasCommands(g)
     const table = $('players')
     table.replaceChildren()
@@ -366,6 +386,7 @@
       }
     }
   }
+  $('batch-saves').onclick = () => download('snapshots-'+data.asof,window.archiveSaveRows(results))
   $('batch-stock').onclick = () => download('stock-filtered-'+data.asof,stockRows(results))
   $('batch-commands').onclick = () => download('commands-filtered-'+data.asof,commandRows(results))
   $('commands-csv').onclick = () => download('commands-'+current.mid,commandRows([current]))
