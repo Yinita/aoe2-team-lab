@@ -8,7 +8,7 @@ const Ratings = (()=>{
  const shown = u=>({Yo:'Mr.Yo',XuanLv:'旋律',JorDan_AoE:'JorDan',Bad_Koala:'Bad Koala',The_Dragonstar:'The Dragonstar',Cloud_XXX:'Cloud','Cloud_(Taiwanese_player)':'Cloud'})[u]||u.replaceAll('_',' ')
  function select(db,opts){
    const end=instant(opts), start=end-opts.days*DAY
-   return db.games.filter(g=>g[1]<end && g[1]>=start && (!opts.size||g[5].length===opts.size) && (opts.scope==='d1'?g[2]==='d1':db.events[g[2]][2]==='main'||(opts.scope!=='main'&&(db.events[g[2]][2]!=='show'||opts.scope==='all'))))
+   return db.games.filter(g=>!db.superseded?.[g[0]] && g[1]<end && g[1]>=start && (!opts.size||g[5].length===opts.size) && (opts.scope==='d1'?g[2]==='d1':db.events[g[2]][2]==='main'||(opts.scope!=='main'&&(db.events[g[2]][2]!=='show'||opts.scope==='all'))))
  }
  // Standard normal CDF. Max absolute error < 8e-8 (A&S 26.2.17).
  function normal(z){

@@ -130,7 +130,7 @@ function render(){
  $('#events').innerHTML=entries.join('')||'<p>该期间没有已收录的比赛。</p>'
  const some=games.filter(g=>g[0]==null).length
  $('#scopeInfo summary').textContent='本期赛事与收录情况 · '+(games.length-some)+' 局有对局号，'+some+' 局来自逐图战报'
- $('#coverage').textContent='两年快照共收录 '+D.games.length+' 局（含表演赛）。The League 一级联赛循环赛、季后赛与总决赛共 167 图，可确认实际阵容 '+D.games.filter(g=>g[2]==='d1').length+' 图。没有确认阵容的比赛不分配给个人，第五名加赛另行排除。'
+ $('#coverage').textContent='两年快照共收录 '+(D.games.length-Object.keys(D.superseded||{}).length)+' 局（含表演赛）。中断后恢复的黑森林比赛只保留续局 386647206 的胜负。The League 一级联赛循环赛、季后赛与总决赛共 167 图，可确认实际阵容 '+D.games.filter(g=>g[2]==='d1').length+' 图。没有确认阵容的比赛不分配给个人，第五名加赛另行排除。'
  $('#query').value='';expanded=false;table()
  compare();saveView()
  timeline()

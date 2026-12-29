@@ -6,77 +6,14 @@ which mgz.fast.sync omits from its convenience payload. Require clock and
 roster agreement at every observation, then reconcile the POSTGAME clock.
 """
 
-import io
 import struct
 import zlib
-from collections import Counter
 from pathlib import Path
 
-from .modern_replay import UnsupportedBuild, _header, _string, _take
+from .modern_replay import _chapter, _header
 
 _ROW = struct.Struct("<11I")
 _FRAME_SIZE = 12 + 8 * _ROW.size + 4
-
-
-def _archived_slots(f, anonymous):
-    """Two archived builds with DE player blocks ending in a tagged string.
-
-    SAGE's public 67.2 pair has all player profiles redacted (zero).
-    Neither synthesise IDs nor conflate these slots with public profiles.
-    """
-    from mgz.fast.header import parse_version
-    from mgz.util import Version
-
-    f.seek(0)
-    (size,) = _take(f, "<I4x")
-    if not 8 < size <= 32 * 1024**2:
-        raise ValueError("录像头大小异常")
-    d = zlib.decompressobj(-15)
-    stream = io.BytesIO(d.decompress(f.read(size - 8), 64 * 1024**2))
-    if not d.eof or d.unused_data:
-        raise ValueError("录像头不完整")
-    version, game, save, log = parse_version(stream, f)
-    build, ndlc = _take(stream, "<I16xI")
-    if (version, game, log) != (Version.DE, "VER 9.4", 5) or (
-        (save, build) not in {(68.0, 180059), (67.2, 170934)} or ndlc > 128
-    ):
-        raise UnsupportedBuild("未核验的 DE 版本")
-    stream.read(ndlc * 4)
-    (count,) = _take(stream, "<60xI42x")
-    slots = {}
-    teams, colors = Counter(), set()
-    for _ in range(8):
-        color, team, custom = _take(stream, "<4xi2xB13xI")
-        if custom > 128:
-            raise ValueError("文明候选过多")
-        stream.read(custom * 4)
-        _string(stream)
-        stream.read(1)
-        for _ in range(3):
-            _string(stream)
-        human, profile, seat = _take(stream, "<II4xi14x")
-        _string(stream)
-        if seat == color == -1:
-            continue
-        if human != 2 or team < 2 or not 0 <= color < 8 or seat in slots:
-            raise ValueError("非真人、重复或未知席位")
-        if not (
-            0 < profile < 0xFFFFFFFF or (anonymous and count == 2 and profile == 0)
-        ):
-            raise ValueError("缺少可核验账号")
-        slots[seat] = profile
-        colors.add(color)
-        teams[team] += 1
-    if (
-        count not in (2, 4, 6, 8)
-        or len(colors) != count
-        or set(slots) != set(range(1, count + 1))
-        or sorted(teams.values()) != [count // 2] * 2
-    ):
-        raise ValueError("席位或分队不完整")
-    if len(set(slots.values())) != count and set(slots.values()) != {0}:
-        raise ValueError("重复账号")
-    return slots
 
 
 def _read_frame(raw, duration, seats):
@@ -97,14 +34,25 @@ def _read_frame(raw, duration, seats):
     return values
 
 
-def _body(f, slots):
+def _body(f, slots, chapter=None, *, prefix_end=None, start_ms=0):
     from mgz import fast
 
     players = {pid: {"slot": seat, "points": []} for seat, pid in slots.items()}
     fast.meta(f)
-    elapsed = last = 0
+    elapsed = last = start_ms
+    saves, resigned = [], set()
     while True:
         start = f.tell()
+        if start == prefix_end:
+            # Diagnostic use only. Never invent the terminal clock, score,
+            # winner or anything between the last frame and the real finish.
+            if not last or chapter:
+                raise ValueError("缺少同步读数或存档不完整")
+            return {
+                "status": "incomplete",
+                "observed_until_ms": elapsed,
+                "players": players,
+            }
         op, payload = fast.operation(f)
         if op == fast.Operation.SYNC:
             elapsed += payload[0]
@@ -118,29 +66,123 @@ def _body(f, slots):
             for seat, value in rows.items():
                 players[slots[seat]]["points"].append([elapsed, value])
             last = elapsed
+        elif prefix_end is not None and op == fast.Operation.CHAT:
+            # The library permits a short read of the final chat payload.
+            f.seek(start + 8)
+            (declared,) = struct.unpack("<I", f.read(4))
+            if declared != len(payload):
+                raise ValueError("消息数据不完整")
+            f.seek(declared, 1)
+        elif op == fast.Operation.ACTION and payload[0] == fast.Action.RESIGN:
+            resigned.add(payload[1]["player_id"])
         elif op == fast.Operation.SAVE:
-            raise ValueError("不支持中途恢复的录像")
+            _chapter(f, start, chapter, elapsed, resigned)
+            saves.append({"offset": start, "time_ms": elapsed})
         elif op == fast.Operation.POSTGAME:
-            if not last or elapsed != payload.get("world_time"):
+            if prefix_end is not None:
+                raise ValueError("有终局信息的录像请使用完整核验")
+            if chapter or last <= start_ms or elapsed != payload.get("world_time"):
                 raise ValueError("无库存读数或终局时钟不一致")
-            return {"duration_ms": elapsed, "players": players}
+            if start_ms:
+                if not resigned.issubset(slots):
+                    raise ValueError("续局投降席位不符")
+                return {
+                    "status": "restored",
+                    "start_ms": start_ms,
+                    "end_ms": elapsed,
+                    "players": players,
+                    "resigned_slots": sorted(resigned),
+                }
+            result = {"duration_ms": elapsed, "players": players}
+            if saves:
+                result["saves"] = saves
+            return result
 
 
 def parse(path, *, anonymous=False):
     """Read stock observations by verified profile ID, or by slot for anonymised 1v1."""
+    return _read(path, anonymous=anonymous, prefix=False)
+
+
+def inspect_prefix(path):
+    """Isolated inventory for recordings ending cleanly between operations.
+
+    A partial file is not a verified match. Its observed_until_ms is not the
+    match duration. Keep these records separate from complete-game reports.
+    """
+    return _read(path, anonymous=False, prefix=True)
+
+
+def identity(path):
+    """Read the internal game GUID and initial clock to audit resumed games.
+
+    Local-only. Equality of GUIDs is a prompt to check the whole roster and
+    the commands/clock, never a reason to merge ratings automatically.
+    """
+    info = {}
+    with Path(path).open("rb") as f:
+        _header(f, identity=info)
+    return info
+
+
+def inspect_restored(path):
+    """Check a resumed segment only. Keep absolute game clocks; omit missing history."""
+    return _read(path, anonymous=False, prefix=False, restored=True)
+
+
+def _read(path, *, anonymous, prefix, restored=False):
     try:
         with Path(path).open("rb") as f:
-            try:
-                _, roster = _header(f)
-                seats = {p["number"]: p["profile"] for p in roster}
-            except UnsupportedBuild:
-                seats = _archived_slots(f, anonymous)
+            end = None
+            if prefix:
+                end = f.seek(0, 2)
+                f.seek(0)
+            chapter = {}
+            info = {} if restored else None
+            level, roster = _header(
+                f, anonymous=anonymous, chapter=chapter, identity=info
+            )
+            if restored and (not info["start_ms"] or chapter):
+                raise ValueError("此接口仅支持从存档恢复的单一片段")
+            seats = {p["number"]: p["profile"] for p in roster}
             if anonymous and len(seats) != 2:
                 raise ValueError("按席位导出仅限单挑校验")
             slots = {
                 seat: str(seat if anonymous else pid) for seat, pid in seats.items()
             }
-            return _body(f, slots)
+            result = _body(
+                f,
+                slots,
+                chapter,
+                prefix_end=end,
+                start_ms=info["start_ms"] if restored else 0,
+            )
+            if restored:
+                result.update(info)
+                active = {
+                    p["team"]
+                    for p in roster
+                    if p["number"] not in result["resigned_slots"]
+                }
+                result["winner_ids"] = (
+                    sorted(str(p["profile"]) for p in roster if p["team"] in active)
+                    if len(active) == 1
+                    else None
+                )
+            if prefix or restored:
+                from mgz.reference import get_dataset
+                from mgz.util import Version
+
+                from .modern_replay import _civ_name
+
+                dataset = get_dataset(Version.DE, None)[1]
+                result["map"] = dataset["maps"].get(str(level))
+                for seat in roster:
+                    result["players"][str(seat["profile"])].update(
+                        team=seat["team"],
+                        civ=_civ_name(seat["civ"], dataset["civilizations"]),
+                    )
+            return result
     except (
         struct.error,
         EOFError,

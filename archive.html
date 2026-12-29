@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>团战录像库 · 帝国时代 II</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="pro.css?v=4"><link rel="stylesheet" href="archive.css?v=6">
+<script defer src="archive-data.js?v=6"></script><script defer src="archive-model.js?v=6"></script><script defer src="archive-analysis.js?v=6"></script><script defer src="archive.js?v=6"></script>
+</head>
+<body>
+<header><div class="wrap top">
+  <a class="brand" href="index.html"><b>II</b> 职业团战榜</a>
+  <nav><a href="duel.html">高分团排 ↗</a><a href="evidence.html">模型验证 ↗</a><a href="#guide">数据说明 ↓</a></nav>
+</div></header>
+<main class="wrap">
+  <div class="intro">
+    <div><div class="tag">AGE OF EMPIRES II　 /　REPLAY ARCHIVE</div>
+      <h1>团战录像库</h1><p id="overview" role="status">正在读取本地赛事索引…</p>
+    </div>
+    <div><a href="?match=512216798#archive-saves">Yo 的真实战损与军队价值 ↗</a><br><a href="?match=493892817#detail">火车与旋律的游牧交手 ↗</a></div>
+  </div>
+  <noscript>请启用 JavaScript 查看逐局数据。</noscript>
+  <div id="library" hidden>
+    <div id="pools" role="group" aria-label="选择比赛范围"></div>
+    <div class="row key">
+      <span>上方只计有对局号的比赛。有曲线的场次也计入有指令的场次。</span>
+      <button id="unlinked" type="button"></button>
+    </div>
+    <div class="panes">
+      <aside class="box" id="browse" aria-label="浏览比赛">
+        <div class="search">
+          <div class="row"><h2>比赛检索</h2><button id="reset">清空筛选</button></div>
+          <input id="lookup" type="search" placeholder="局号、选手、赛事或日期" aria-label="局号、选手、赛事或日期" autocomplete="off">
+          <div class="filters">
+            <select id="state" aria-label="可用数据">
+              <option value="">全部有局号</option><option value="saved">有游戏存档</option><option value="sync">整局库存</option><option value="restored">恢复对局</option><option value="stopped">已并入续局</option>
+              <option value="parsed">有指令</option><option value="commands">仅有指令</option>
+              <option value="not_found">未找到录像</option><option value="unverified">未通过核验</option>
+              <option value="pending">待查</option><option value="unlinked">无对局号</option>
+            </select>
+            <select id="map" aria-label="筛选地图"><option value="">全部地图</option></select>
+          </div>
+          <div class="row list-meta"><output id="found" aria-live="polite"></output><span>批量导出 CSV</span></div>
+          <div class="batch">
+            <button id="list-csv">清单 ↓</button><button id="batch-commands">指令 ↓</button><button id="batch-stock">库存 ↓</button>
+          </div>
+        </div>
+        <div id="results"></div>
+        <div class="row pages" id="pages">
+          <button id="prev" aria-label="上一页">←</button>
+          <select id="page" aria-label="选择页码"></select>
+          <button id="next" aria-label="下一页">→</button>
+        </div>
+      </aside>
+      <section class="box" id="detail" aria-labelledby="title" tabindex="-1">
+        <div class="row headline">
+          <h2 id="title"></h2><a class="mobile" href="#browse">换一场 ↓</a>
+          <span class="badge" id="status"></span>
+        </div>
+        <div id="identity"></div>
+        <p id="attribution"></p>
+        <p id="no-chart" hidden></p>
+        <div id="chart" hidden>
+          <div class="row plot-head"><h3>四资源库存合计</h3><button id="stock-csv">库存 CSV ↓</button></div>
+          <div class="plot-area">
+            <div class="compare">
+              <div class="left"><select id="left" aria-label="选手 A"></select><b id="a-value"></b></div>
+              <div class="right"><select id="right" aria-label="选手 B"></select><b id="b-value"></b></div>
+            </div>
+            <div id="plot"></div>
+            <div class="timeline">
+              <output id="stamp" for="step"></output>
+              <input id="step" type="range" min="0" step="1" aria-label="游戏时钟，左右方向键逐个查看同步点">
+            </div>
+          </div>
+          <p class="note" id="readings"></p>
+        </div>
+        <div id="archive-saves" hidden></div>
+        <div id="seats">
+          <div class="row"><h3 id="roster-title">选手与指令</h3><button id="commands-csv">指令 CSV ↓</button></div>
+          <div class="scroll" tabindex="0" role="region" aria-label="对局选手数据，可横向滚动"><table id="players"></table></div>
+        </div>
+        <p class="note" id="footnote"></p>
+        <p id="limits">录像中的余额受花费、交易和进贡影响。仅有完整游戏存档且校验通过时，才展示该时点的战损、累计采集和存活军队价值。未取得的数值留空。</p>
+      </section>
+    </div>
+    <section id="archive-validation" hidden></section>
+    <details class="box sources" id="guide">
+      <summary>数据范围、状态和统计口径</summary>
+      <p>高分团排限定八人赛前分均不低于 1,800 的 4v4。分数门槛无法辨别所有陪打关系。职业赛和表演赛各自列出。覆盖率只统计这份样本内能定位对局号的比赛，不代表所有线上的比赛。无对局号的赛程可以单独检索。</p>
+      <p>库存曲线来自 DE 录像在各同步时刻记录的食物、木材、黄金、石料余额合计。连线只显示走势。移动鼠标、点按图表或拖动滑块都可读取原始时点。打开时优先定位到第 20 分钟及以前最近的观测。最后一个时点可能早于比赛结束。</p>
+      <p>有指令的比赛可查看升代完成时间、有效操作频率和可核验的进贡数据。eAPM 指每分钟有效操作次数，不同解析来源的去重规则可能有差异。进贡按指令本金计算，不含手续费。库存 CSV 包含所有参赛者的逐时点读数，指令 CSV 中的升代时间以游戏秒计。缺失项在网页上显示为横杠，导出时留空。批量导出覆盖符合筛选条件的所有页。指令与库存文件只导出已有该项数据的场次。批量库存表每名选手每个时点占一行，按局号、队伍和队内序号关联指令表。</p>
+      <p>已恢复对局以两段相同的游戏标识、地图、文明和席位为依据。恢复时点之前只取原录像，恢复后使用续局，排除重叠时段。胜方以续局终局为准。已并入续局的原文件仅作来源记录。未找到录像只描述已检查的视角。待查包含尚未处理或仍需补查的比赛。未通过核验的记录保留赛程，不展示存疑数据。匿名队员的编号只用于区分本场队友。</p>
+      <p>存档核验包括个人与对手的击杀、归属及损失矩阵，玩家席位、时钟与原始录像逐一比对。<a href="https://ugc.aoe2.rocks/general/resources/resources/">游戏属性字典 ↗</a>　<a href="#archive-validation">查看分池回测 ↓</a></p>
+      <p><a href="evidence.html#stock">查看独立样本校验 ↗</a>　<a href="https://github.com/Yinita/aoe2-team-lab/tree/main/replay-kit">查看录像解析代码 ↗</a></p>
+    </details>
+  </div>
+  <footer><a href="index.html">← 回职业榜</a><span>AoE II · 独立社区分析</span><a href="duel.html">火车 vs 旋律 ↗</a></footer>
+</main>
+</body></html>

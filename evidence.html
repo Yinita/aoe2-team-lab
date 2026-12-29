@@ -5,9 +5,9 @@
 <title>火车与旋律 · 局内数据与模型验证</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="pro.css?v=4"><link rel="stylesheet" href="evidence.css?v=4">
-<script defer src="evidence-data.js?v=4"></script><script defer src="evidence.js?v=4"></script>
+<script defer src="evidence-data.js?v=6"></script><script defer src="evidence.js?v=6"></script>
 <link rel="stylesheet" href="stock.css?v=5">
-<script defer src="stock-data.js?v=5"></script><script defer src="stock.js?v=5"></script>
+<script defer src="stock-data.js?v=6"></script><script defer src="stock.js?v=5"></script>
 </head>
 <body>
 <header><div class="wrap top"><a class="brand" href="index.html"><b>II</b> 职业团战榜</a><nav><a href="duel.html">高分团排 ↗</a><a href="#stock">团排曲线 ↓</a><a href="#audit">模型验证 ↓</a></nav></div></header>
@@ -23,9 +23,10 @@
  <details open><summary>赛前分更高的队友，在局内也领先吗？</summary><div id="strict"></div></details>
  <details><summary>查看 CNZS 邀请赛的五场直接交手</summary><div id="shared"></div><p>五张图来自同一组表演赛，Yo 所在队赢了三张。默认职业榜只收正赛和资格赛。每图一场，无法区分地图专长、文明和固定阵容的影响。</p></details>
 </section>
+<section class="box"><div class="row"><h2>完整存档中的真实数据</h2><a href="archive.html">全部团战录像 ↗</a></div><p>在 <a href="archive.html?match=512216798#archive-saves">#512216798 非洲林中空地</a> 的 45:48.043 存档中，Yo 击杀敌方单位 91、被敌军击杀 63，累计采集 62,667.59，存活军事单位重造价值 6,180。此时距终局 4.78 秒。该局与游牧交手分开核对。<a href="archive.html#archive-validation">查看分池复验 ↗</a></p></section>
 <section class="box" id="stock">
  <div class="row"><h2>团战中的资源库存</h2><span class="type">DE 录像 · 同步点</span></div>
- <p class="muted">读数来自每个同步时刻的食物、木材、黄金和石料库存合计。花费、市场、进贡和退款都会改变余额。<strong>这些录像没有可核验的累计采集、击杀战损或军队价值。</strong></p>
+ <p class="muted">读数来自每个同步时刻的食物、木材、黄金和石料库存合计。花费、市场、进贡和退款都会改变余额。<strong>只有带完整中途存档的少数场次能取得战损和累计采集。</strong></p>
  <div class="row pick"><select id="stock-game" aria-label="选择团战"></select><div class="stock-pair"><select class="y" id="stock-left" aria-label="库存选手 A"></select><span>与</span><select class="x" id="stock-right" aria-label="库存选手 B"></select></div></div>
  <div class="drawing">
   <div id="stock-values" aria-live="polite"></div>
