@@ -1,5 +1,7 @@
 # 帝国时代 II · 职业团战榜
 
+[Windows 回放采集工具](replay-kit/windows/README.md) · [Windows 实测复验](https://yinita.github.io/aoe2-team-lab/evidence.html#windows)。私有录像和赛前配对文件只在本机分发。
+
 [历史排名](https://yinita.github.io/aoe2-team-lab/) · [火车与旋律](https://yinita.github.io/aoe2-team-lab/duel.html) · [CNZS_KK 与 TheZero](https://yinita.github.io/aoe2-team-lab/kk.html)
 
 页面完全静态，直接打开 index.html 也可使用。数据快照截至 2026 年 12 月 29 日。

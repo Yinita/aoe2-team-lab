@@ -4,3 +4,51 @@ main.wrap{max-width:1030px}.box{padding:24px 28px;margin-bottom:20px}.lead,.chec
 
 .frame td:not(:first-child){font-weight:400}.frame td:first-child{font-size:inherit}
 @media(max-width:560px){.frame{background:linear-gradient(90deg,#fff0 95%,#e6ede7 100%);padding-bottom:4px}.frame table{font-size:12px}.frame td,.frame th{padding:8px 5px}.frame td:first-child,.frame th:first-child{box-shadow:2px 0 4px -2px #bacac4}.frame th{font-size:11px}.frame::-webkit-scrollbar{height:4px}.frame::-webkit-scrollbar-thumb{background:#b1c2ba}}
+
+/* Windows outcome audit */
+#win-state{color:var(--dark);font-weight:600}
+#windows a[href*="493892817"]{white-space:nowrap}
+.win-counts{display:flex;margin:17px 0 12px;padding:16px 0;background:#f2f6f1;border-radius:7px}
+.win-counts div{flex:1;text-align:center}
+.win-counts div+div{border-left:1px solid #d4dfd6}
+.win-counts dt,#win-privacy{font-size:12px}
+.win-counts dd{margin:0;color:#526960;font-size:13px}
+.win-counts b{font:700 29px/1.25 Georgia,serif;color:var(--dark)}
+.win-actions{display:flex;align-items:center;gap:10px 19px;flex-wrap:wrap;margin-top:15px;font-size:13px}
+.win-actions button{color:var(--g);font-weight:600}
+#win-open{padding:9px 15px;border-radius:6px;background:var(--g);color:white}
+#win-open:hover{background:var(--dark)}
+#win-error,.win-small{color:#924316}
+.win-summary{margin-top:12px}
+#windows tbody th{font:inherit;text-align:left;color:var(--dark);background:white;font-weight:600}
+#windows tbody tr:last-child th{border-bottom:0}
+.win-summary td:nth-child(3){font-weight:650;color:var(--g)}
+@media(max-width:690px){
+  .win-summary{font-size:13px}
+  .win-summary th,.win-summary td{padding:8px 4px}
+  .win-counts dt{font-size:11px}
+  .win-counts b{font-size:23px}
+}
+@media(max-width:570px){
+  .win-summary,.win-summary tbody{display:block}
+  .win-summary thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .win-summary tr{display:grid;grid-template-columns:1fr auto;gap:5px 8px;border-top:1px solid var(--line);padding:10px 0}
+  .win-summary td,.win-summary th{border:0;padding:0}
+  .win-summary td{font-size:12px;color:#526960}
+  .win-summary td:nth-child(3){grid-area:1/2;font-size:14px}
+  .win-summary td:nth-child(3)::before{content:"命中率 ";font-weight:400;font-size:11px}
+  .win-summary td:nth-child(2)::before{content:"对次 "}
+  .win-summary td:nth-child(4){grid-area:3/1/4/3;text-align:left}
+  .win-summary td:nth-child(4)::before{content:"按日抽样 95% 区间　"}
+  .win-summary td.win-small{color:#924316}
+  .win-summary td:last-child::before{content:"比赛日 "}
+  .win-actions{gap:8px 13px}
+  #win-open{padding:10px}
+  .win-counts{padding:12px 0}
+  .win-counts dd{font-size:12px}
+}
+@media(max-width:390px){
+  .top nav a[href="#stock"]{display:none}
+  .win-counts dt{height:3.1em;display:flex;align-items:center;justify-content:center;line-height:1.4;padding:0 4px}
+  .win-summary td:last-child{font-size:11px}
+}

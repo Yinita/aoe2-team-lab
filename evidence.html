@@ -4,13 +4,14 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>火车与旋律 · 局内数据与模型验证</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="pro.css?v=4"><link rel="stylesheet" href="evidence.css?v=4">
+<link rel="stylesheet" href="pro.css?v=4"><link rel="stylesheet" href="evidence.css?v=5">
 <script defer src="evidence-data.js?v=6"></script><script defer src="evidence.js?v=6"></script>
+<script defer src="windows-data.js?v=1"></script><script defer src="windows-audit.js?v=1"></script>
 <link rel="stylesheet" href="stock.css?v=5">
 <script defer src="stock-data.js?v=6"></script><script defer src="stock.js?v=5"></script>
 </head>
 <body>
-<header><div class="wrap top"><a class="brand" href="index.html"><b>II</b> 职业团战榜</a><nav><a href="duel.html">高分团排 ↗</a><a href="#stock">团排曲线 ↓</a><a href="#audit">模型验证 ↓</a></nav></div></header>
+<header><div class="wrap top"><a class="brand" href="index.html"><b>II</b> 职业团战榜</a><nav><a href="duel.html">高分团排 ↗</a><a href="#windows">实测复验 ↓</a><a href="#stock">团排曲线 ↓</a><a href="#audit">模型验证 ↓</a></nav></div></header>
 <main class="wrap">
 <div class="intro"><div><div class="tag">AGE OF EMPIRES II　 /　MATCH EVIDENCE</div><h1>火车与旋律，差距有多大？</h1><p id="period"></p></div><a href="index.html?left=Yo&amp;right=XuanLv">调整日期或换选手 ↗</a></div>
 <section class="box lead">
@@ -22,6 +23,41 @@
  <div id="duel"></div>
  <details open><summary>赛前分更高的队友，在局内也领先吗？</summary><div id="strict"></div></details>
  <details><summary>查看 CNZS 邀请赛的五场直接交手</summary><div id="shared"></div><p>五张图来自同一组表演赛，Yo 所在队赢了三张。默认职业榜只收正赛和资格赛。每图一场，无法区分地图专长、文明和固定阵容的影响。</p></details>
+</section>
+<section id="windows" class="box" aria-labelledby="win-title">
+ <div class="row"><h2 id="win-title">用实测战损、采集和军队价值复验评分</h2><span class="type" id="win-source">Windows · 公开汇总</span></div>
+ <p>先核对 Yo 与旋律直接交手的 <a href="archive.html?match=493892817#detail">#493892817 游牧 ↗</a>，再处理其余录像。共 67 场高分团排，涉及 11 个游戏构建版本。</p>
+ <dl class="win-counts">
+  <div><dt id="win-count-label">已回传场次</dt><dd><b id="win-count">—</b> / 67</dd></div>
+  <div><dt>有足够历史的场次</dt><dd><b id="win-cap">—</b> / 67</dd></div>
+  <div><dt>最多可比较</dt><dd><b id="win-max">—</b> 对次</dd></div>
+ </dl>
+ <p id="win-state" role="status"></p>
+ <div class="win-actions">
+  <input type="file" id="win-file" accept=".json,application/json" hidden>
+  <button type="button" id="win-open" aria-describedby="win-privacy">读取本地 summary.json</button>
+  <button type="button" id="win-reset" hidden>恢复公开汇总</button>
+  <a href="https://github.com/Yinita/aoe2-team-lab/tree/main/replay-kit/windows">Windows 运行指南 ↗</a>
+ </div>
+ <p class="muted" id="win-privacy">文件只在当前页面读取，不上传、不保存。页面核对汇总格式，无法认证原始画面。</p>
+ <p role="alert" id="win-error" hidden></p>
+ <h3>赛前评分更高的队友，局内表现也更好吗？</h3>
+ <p class="muted">两名队友在一场比赛中比较一次，记为一对次。只计入实测有差异的对次，上限按全部目标录像计算。</p>
+ <table class="win-summary" aria-label="各项实测与赛前评分的一致程度">
+  <thead><tr><th scope="col">命中条件</th><th scope="col">计入 / 上限</th><th scope="col">命中率</th><th scope="col">按日抽样 95% 区间</th><th scope="col">比赛日</th></tr></thead>
+  <tbody id="win-results"></tbody>
+ </table>
+ <details>
+  <summary>查看样本筛选、缺失和计算方法</summary>
+  <p id="win-detail"></p>
+  <div class="frame" id="win-more" hidden><table aria-label="各指标可比场次与排除的对次">
+   <thead><tr><th scope="col">指标</th><th scope="col">计入场次</th><th scope="col">命中对次</th><th scope="col">缺测对次</th><th scope="col">同值对次</th><th scope="col">时长不足对次</th><th scope="col">各局等权</th><th scope="col">各搭档等权</th></tr></thead>
+   <tbody id="win-exclusions"></tbody>
+  </table></div>
+  <p>历史池有 277 场八人赛前团排分均达到 1800 的对局。每月初只用此前已结束超过 60 秒的比赛重算个人评分，两人各需至少 5 场历史。首局游牧最多能比较 4 对次。这里只比较同队成员，无法直接判定两名对手谁发挥更好。</p>
+  <p>净击杀为击杀数减损失数，累计采集为食、木、金、石之和。军队价值只比较游戏时钟恰好为 20:00 或 30:00 的观测，两个时刻分开统计。实测零有效，时长不足、缺测与同值分别排除。</p>
+  <p>按对次等权计算命中率，按北京时间比赛日整组重抽 3,000 次。少于两天不显示区间，少于十天标为小样本。搭档重复、录像缺失、位置和文明都会影响结果，命中率不能直接衡量个人对胜负的贡献。</p>
+ </details>
 </section>
 <section class="box"><div class="row"><h2>完整存档中的真实数据</h2><a href="archive.html">全部团战录像 ↗</a></div><p>在 <a href="archive.html?match=512216798#archive-saves">#512216798 非洲林中空地</a> 的 45:48.043 存档中，Yo 击杀敌方单位 91、被敌军击杀 63，累计采集 62,667.59，存活军事单位重造价值 6,180。此时距终局 4.78 秒。</p><p>旋律的 <a href="archive.html?match=503849810#archive-saves">#503849810 联赛阿拉伯</a> 在 12:03.306 恢复，击杀敌方单位 2、被敌军击杀 4，累计采集 3,975.94，10 名弓箭手的重造价值为 700。两局的地图、赛制和时点不同，不能用快照定高下。两人直接交手的游牧没有存档。</p><p><a href="archive.html?state=saved#browse">导出全部存档 ↗</a>　<a href="archive.html#archive-validation">查看分池复验 ↗</a></p></section>
 <section class="box" id="stock">
