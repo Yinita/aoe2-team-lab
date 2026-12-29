@@ -35,14 +35,15 @@ function show(u){
  const count=p.n, together=p.locked.filter(v=>v!==u)
  $('#bio').innerHTML='<p>'+p.won+' 胜 '+(count-p.won)+' 负 · '+p.series.size+' 组比赛 · '+p.lineups.size+' 套阵容 · 加权 '+p.w.toFixed(1)+' 局</p>'+
  '<p>最常搭档为 '+name(mate[0])+'，同队 '+mate[1]+' / '+count+' 局。'+(together.length?'与 '+join(together)+' 每局都同队，个人贡献无法分开。':'')+(p.rank?'预计名次的 80% 区间为第 '+p.lo+'–'+p.hi+' 名。':'样本未达到入榜条件。')+'</p>'+
- '<select aria-label="按赛事查看明细" id="which"><option value="">全部赛事 · '+count+' 局</option>'+events.map(k=>'<option value="'+k+'">'+esc(D.events[k][0])+' · '+list.filter(g=>g[2]===k).length+' 局</option>').join('')+'</select><div id="log"></div><button id="load">继续查看 ↓</button>'
+ Inside.entries(u,list)+
+ '<select aria-label="按赛事查看明细" id="which"><option value="">全部赛事 · '+count+' 局</option><option value="observed">有局内数据 · '+list.filter(g=>Inside.has(g[0])).length+' 局</option>'+events.map(k=>'<option value="'+k+'">'+esc(D.events[k][0])+' · '+list.filter(g=>g[2]===k).length+' 局</option>').join('')+'</select><div id="log"></div><button id="load">继续查看 ↓</button>'
  let n=10
  function entries(){
-   const filtered=list.filter(g=>!$('#which').value||g[2]===$('#which').value)
+   const filtered=list.filter(g=>!$('#which').value||g[2]===$('#which').value||($('#which').value==='observed'&&Inside.has(g[0])))
    $('#log').innerHTML=filtered.slice(0,n).map(g=>{
     const win=g[5].includes(u), recap=g[0]==null
     const view=recap?'<a target="_blank" rel="noopener" href="'+esc(D.refs[g[7]])+'">战报 ↗</a>':'<a target="_blank" rel="noopener" href="https://www.aoe2insights.com/match/'+g[0]+'/">#'+g[0]+' ↗</a>'
-    return '<div class="entry"><div class="row"><span>'+(recap?g[8]+' 赛事日':R.printable(g[1])+' '+new Date((g[1]+8*3600)*1000).toISOString().slice(11,16))+' · '+esc(D.events[g[2]][0])+'</span>'+view+'</div><b class="'+(win?'win':'loss')+'">'+(win?'胜':'负')+'　'+esc(g[4])+'</b>　<span>'+g[5].length+'v'+g[5].length+'</span><div>'+join(g[win?5:6])+' <span>vs</span> '+join(g[win?6:5])+'</div></div>'
+    return '<div class="entry"><div class="row"><span>'+(recap?g[8]+' 赛事日':R.printable(g[1])+' '+new Date((g[1]+8*3600)*1000).toISOString().slice(11,16))+' · '+esc(D.events[g[2]][0])+'</span><span>'+Inside.btn(g[0])+view+'</span></div><b class="'+(win?'win':'loss')+'">'+(win?'胜':'负')+'　'+esc(g[4])+'</b>　<span>'+g[5].length+'v'+g[5].length+'</span><div>'+join(g[win?5:6])+' <span>vs</span> '+join(g[win?6:5])+'</div></div>'
    }).join('')
    $('#load').hidden=filtered.length<=n
  }
@@ -71,6 +72,7 @@ function render(){
  $('#window').textContent=R.printable(Math.max(R.instant(opts)-opts.days*DAY,min-DAY))+' 至 '+opts.date
  model=R.fit(D,opts)
  const {games,ranked,series}=model
+ Inside.mount(games.map(g=>({id:g[0],map:g[4],date:R.printable(g[1]),label:D.events[g[2]][0]+' · '+[g[5],g[6]].map(t=>t.map(R.shown).join(' / ')).join(' vs ')})),'pro')
  $('#summary').textContent=games.length+' 局 · '+series.size+' 组比赛 · '+ranked.length+' 人入榜'
  $('#total').textContent=' / '+ranked.length+' 人'
  $('#stars').innerHTML=focus.map((u,i)=>{
@@ -87,7 +89,7 @@ function render(){
  $('#scopeInfo summary').textContent='本期赛事与收录情况 · '+(games.length-some)+' 局有对局号，'+some+' 局来自逐图战报'
  $('#coverage').textContent='两年快照共收录 '+D.games.length+' 局（含表演赛）。The League 一级联赛循环赛、季后赛与总决赛共 167 图，可确认实际阵容 '+D.games.filter(g=>g[2]==='d1').length+' 图。没有确认阵容的比赛不分配给个人，第五名加赛另行排除。'
  $('#query').value='';expanded=false;table()
- if(location.protocol!=='file:')history.replaceState(null,'','?'+new URLSearchParams({...opts,half:Number.isFinite(opts.half)?opts.half:0}))
+ if(location.protocol!=='file:')history.replaceState(null,'','?'+new URLSearchParams({...opts,half:Number.isFinite(opts.half)?opts.half:0})+location.hash)
  timeline()
 }
 function timeline(){

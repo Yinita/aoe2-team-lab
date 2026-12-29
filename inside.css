@@ -1,0 +1,61 @@
+#ob-panel,.ob-modal,.ob-profile{font-size:14px;line-height:1.6;font-variant-numeric:tabular-nums;color:#172e2b}
+#ob-panel{padding:16px 20px;border:1px solid #d5dfd8;background:#fff;border-radius:14px;margin:16px 0}
+.ob-head,.ob-select,.ob-top,.ob-foot,.ob-tabs,.ob-key{display:flex;align-items:center;gap:10px}
+.ob-head,.ob-top,.ob-foot{justify-content:space-between}
+.ob-head strong{font-size:17px;margin-right:8px}
+.ob-head span,.ob-top span,.ob-foot span,.ob-grid small,.ob-tr small,#ob-panel p,.ob-modal p{font-size:13px;color:#62736f}
+#ob-panel p,.ob-modal p{margin:6px 0 0;line-height:1.7}
+.ob-modal a,.ob-link,.ob-test summary{color:#00695d;cursor:pointer;font-weight:600}
+button.ob-link{background:transparent;border:none;padding:3px 8px;color:#00695d;font-size:13px}
+.ob-select{flex:1;min-width:0;justify-content:end}
+#ob-panel .ob-select select{width:min(440px,76%);font-size:13px;text-overflow:ellipsis;padding:6px;background:#f1f4ef;border:1px solid #d5dfd8;border-radius:7px;color:#172e2b;min-width:0;cursor:pointer}
+.ob-modal button,#ob-panel .ob-action{font:inherit;border-radius:8px;cursor:pointer;padding:6px 11px;flex:none;border:none;background:#eef3ee;color:#285049}
+#ob-panel .ob-action,.ob-modal button[aria-pressed=true]{background:#00695d;color:white}
+#ob-panel details.ob-test{padding:10px 0 0;background:none;border:0;border-top:1px solid #e2e7e1;border-radius:0;margin:12px 0 0}
+#ob-panel .ob-test summary{font-size:13px;font-weight:600;color:#00695d}
+.ob-tr{display:grid;grid-template-columns:1fr 2fr 2fr;gap:5px;padding:9px 0;border-bottom:1px solid #dce4de;align-items:center}
+.ob-tr small,.ob-grid small{display:block}
+.ob-first{color:#62736f;margin-top:6px}
+.ob-profile{padding:10px 14px;background:#f1f4ef;border-radius:10px;margin:12px 0}
+dialog.ob-modal{max-width:none;box-sizing:border-box;width:min(870px,95vw);max-height:92vh;max-height:92dvh;padding:0 24px 18px;margin:auto;overflow:auto;border:0;background:white;border-radius:15px;box-shadow:0 20px 70px #06201d44;overscroll-behavior:contain}
+.ob-modal::backdrop{background:#102d2bb8}
+.ob-modal .ob-top{position:sticky;top:0;z-index:3;background:white;padding:15px 0}
+.ob-modal h2{font:700 21px/1.5 var(--serif,serif);margin:0}
+.ob-modal h3{margin:0;font-weight:700;font-size:15px}
+.ob-modal button.ob-close{font-size:24px;line-height:24px}
+.ob-tabs{padding:0 0 10px;flex-wrap:wrap}
+.ob-key{color:#00756c;font-size:12px;gap:15px;margin:0 0 8px}
+.ob-key span:nth-child(2){color:#a75822}
+.ob-key span:nth-child(3){color:#5554a0}
+.ob-key span:last-child{margin-left:auto;color:#62736f}
+.ob-side{padding:12px 16px 6px;background:#f2f7f4;border-radius:10px;margin-bottom:10px}
+.ob-side + .ob-side{background:#faf5ed}
+.ob-grid{display:grid;grid-template-columns:minmax(115px,1.6fr) repeat(var(--cols),minmax(0,1fr));text-align:right;align-items:center;gap:4px;padding:8px 0;border-top:1px solid #163c3418;overflow-wrap:anywhere}
+.ob-grid div:first-child,.ob-labels span:first-child{text-align:left}
+.ob-grid div:not(:first-child) small{display:none}
+.ob-grid.ob-labels{border:0;padding:2px 0;font-size:12px;color:#62736f}
+.ob-track{grid-column:1/-1;background:#d8e1dc;height:3px;position:relative;margin:3px 3px 5px}
+.ob-track i{display:block;width:9px;height:9px;border-radius:50%;position:absolute;top:-3px;margin-left:-4px;background:#00756c}
+.ob-track i.ob-t1{background:#b06527}
+.ob-track i.ob-t2{background:#5554a0}
+.ob-foot{margin-top:12px;flex-wrap:wrap}
+@media(max-width:760px){
+ #ob-panel{padding:12px 14px}
+ .ob-head{display:block}
+ .ob-select{margin-top:10px}
+ #ob-panel .ob-select select{flex:1}
+ .ob-modal button,#ob-panel .ob-action{font-size:13px;padding:6px 9px}
+ .ob-tr{grid-template-columns:0.8fr 1.5fr 1.5fr;font-size:12px}
+ .ob-tr small,.ob-grid small{font-size:11px}
+ dialog.ob-modal{padding:0 12px 12px}
+ .ob-side{padding:8px 10px}
+ .ob-grid{font-size:13px;grid-template-columns:repeat(3,minmax(0,1fr));text-align:left}
+ .ob-grid div:first-child{grid-column:1/-1}
+ .ob-grid div:first-child small{display:inline;margin-left:9px}
+ .ob-grid div:not(:first-child) small{display:block}
+ .ob-grid.ob-labels{display:none}
+ .ob-key{gap:8px;font-size:11px}
+ .ob-tabs{gap:5px}
+}
+.ob-tr.ob-fc{grid-template-columns:1.4fr 1fr 1fr 1fr}
+@media(max-width:420px){.ob-tr.ob-fc{font-size:11px;gap:2px;grid-template-columns:1.1fr 1fr 1fr 1fr}.ob-tr.ob-fc small{font-size:10px}}

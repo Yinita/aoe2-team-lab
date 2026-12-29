@@ -176,6 +176,7 @@ select{max-width:100%}
  .title h1{font-size:clamp(24px,6.8vw,32px)}
 }
 </style>
+<link rel="stylesheet" href="inside.css?v=3">
 <header><div class="wrap head"><a href="index.html" class="logo"><span>II</span>职业团战榜</a><a href="duel.html">火车与旋律 ↗</a></div></header>
 <main class="wrap">
   <section class="title">
@@ -184,6 +185,7 @@ select{max-width:100%}
   </section>
   <div id="dates" class="dates"></div>
   <div id="overview" aria-live="polite"></div>
+  <section id="ob-panel" aria-label="局内复盘"></section>
   <section class="box panel" id="analysis">
     <nav aria-label="分析维度"><button data-tab="maps">分图表现</button><button data-tab="joint">同场战绩</button><button data-tab="months">同期比较</button><button data-tab="games">逐局战绩</button></nav>
     <div id="detail" class="content"></div>
@@ -199,6 +201,7 @@ select{max-width:100%}
   <footer><a href="index.html">← 职业团战榜</a><a href="duel.html">火车与旋律 · 高分团排对比 ↗</a></footer>
 </main>
 <script src="kk.js"></script>
+<script src="observations.js?v=3"></script><script src="inside.js?v=3"></script>
 <script>
 'use strict'
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)]
@@ -216,8 +219,8 @@ const vs=r=>r[3]!==null&&r[4]!==null&&r[3]!==r[4]
 const month=r=>r[1].slice(0,7)
 const unique=(rows,by)=>[...new Set(rows.map(by))]
 const both=r=>vs(r)||same(r)
-const checks={all:()=>true,apart:r=>!same(r),joint:both,vs,same,a:r=>r[3]!==null,b:r=>r[4]!==null}
-const types={all:'全部对局',apart:'扣除同队',joint:'同场对局',vs:'直接交手',same:'同队合作',a:'CNZS_KK 参赛',b:'TheZero 参赛'}
+const checks={all:()=>true,observed:r=>Inside.has(r[0]),apart:r=>!same(r),joint:both,vs,same,a:r=>r[3]!==null,b:r=>r[4]!==null}
+const types={all:'全部对局',observed:'有局内数据',apart:'扣除同队',joint:'同场对局',vs:'直接交手',same:'同队合作',a:'CNZS_KK 参赛',b:'TheZero 参赛'}
 const descriptions={lobby:'非排位 4v4，已排除 6666 群局',6666:'仅收录 6666 群局',mates:'全场均分和本人三位队友均至少 1800，按个人筛选',elite:'八人赛前团排分均至少 1800',ranked:'含所有分段的 4v4 团排'}
 let scope=Object.hasOwn(views,requested)?requested:window.KK.default
 let tab='maps',apart=false,filter='all',level='',period='',page=0
@@ -240,6 +243,7 @@ function result(a,b){
 }
 function display(){
   v=views[scope];rows=v.games;opposed=rows.filter(vs);together=rows.filter(same)
+  Inside.mount(rows.map(r=>({id:r[0],date:r[1],map:r[2],label:[r[3]!=null?'KK':'',r[4]!=null?'TheZero':''].filter(Boolean).join(' / ')})),'kk')
   levels=unique(rows,r=>r[2])
   months=unique(rows,month).filter(m=>[3,4].every(i=>rows.some(r=>month(r)===m&&r[i]!==null)))
   const a=counts(rows,3),b=counts(rows,4)
@@ -316,9 +320,9 @@ function games(){
     <div class="actions"><select id="type" aria-label="对局类型">${options(types,filter)}</select><select id="map" aria-label="地图">${options(choices(levels,'全部地图'),level)}</select>
       <select id="month" aria-label="月份">${options(choices(unique(rows,month),'全部月份'),period)}</select></div></div>
     <div class="games header"><span>北京时间</span><span>地图</span><span>关系</span><span>KK</span><span>TheZero</span><span>比赛编号</span></div>
-    ${selected.slice(page*count,(page+1)*count).map(r=>`<a class="games" href="https://www.aoe2insights.com/match/${r[0]}/" target="_blank" rel="noopener noreferrer">
+    ${selected.slice(page*count,(page+1)*count).map(r=>`<div class="games">
       <span>${r[1].slice(0,10)}<small>${r[1].slice(-5)}</small></span><span>${esc(r[2])}</span><span>${vs(r)?'交手':same(r)?'同队':'—'}</span>
-      <span>${mark(r[3])}</span><span>${mark(r[4])}</span><span>${r[0]} ↗</span></a>`).join('')}
+      <span>${mark(r[3])}</span><span>${mark(r[4])}</span><span><a href="https://www.aoe2insights.com/match/${r[0]}/" target="_blank" rel="noopener noreferrer">${r[0]} ↗</a>${Inside.btn(r[0])}</span></div>`).join('')}
     ${selected.length?`<div class="page"><button data-page="-1" ${page===0?'disabled':''}>上一页</button><span>${page+1} / ${total}</span><button data-page="1" ${page+1===total?'disabled':''}>下一页</button></div>`:'<p class="legend">没有符合条件的对局。<button data-filter="all" class="navlink">清除筛选</button></p>'}`
 }
 function render(){

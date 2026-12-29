@@ -130,6 +130,7 @@ footer{padding:22px 0 32px;font-size:12px;color:var(--faint)}
 }
 @media(max-width:370px){.side h2 small{display:block;line-height:20px}.side{min-width:0}.switch button{font-size:11px}.head a{font-size:12px}.tags{gap:5px}nav button{font-size:12px}.bignum{font-size:29px}.content{padding-inline:10px}}
 </style>
+<link rel="stylesheet" href="inside.css?v=3">
 <header><div class="wrap head"><a class="logo" href="index.html"><span>II</span>职业团战榜</a><a href="kk.html">KK vs TheZero ↗</a></div></header>
 <main class="wrap">
   <section class="title">
@@ -140,6 +141,7 @@ footer{padding:22px 0 32px;font-size:12px;color:var(--faint)}
   </section>
   <div class="dates" id="scopeNote"></div>
   <div id="overview" aria-live="polite"></div>
+  <section id="ob-panel" aria-label="局内复盘"></section>
   <section class="box panel" id="analysis">
     <nav aria-label="分析维度"><button data-tab="maps">分图表现</button><button data-tab="strength">阵容强弱</button><button data-tab="partners">常见搭档</button><button data-tab="games">逐局战绩</button></nav>
     <div id="detail" class="content"></div>
@@ -155,6 +157,7 @@ footer{padding:22px 0 32px;font-size:12px;color:var(--faint)}
 </main>
 <dialog id="game" aria-label="单局详情"></dialog>
 <script src="duel.js"></script>
+<script src="observations.js?v=3"></script><script src="inside.js?v=3"></script>
 <script>
 'use strict'
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)]
@@ -185,6 +188,7 @@ function graph(d,ci){
 }
 function display(){
   const v=views[scope],rows=getRows(),s=v.standard
+  Inside.mount(rows.map(r=>({...r,label:[r.a!=null?'火车':'',r.b!=null?'旋律':''].filter(Boolean).join(' / ')})),'duel')
   const raw=100*(v.b.wins/v.b.n-v.a.wins/v.a.n)
   const effect=s?100*(s.rates[1]-s.rates[0]):raw
   const interval=s?s.interval:v.interval
@@ -277,7 +281,7 @@ function openGame(id){
   <div class="row"><h3>第${i?'二':'一'}队　${result(g.won===i)}</h3><span>均分 ${num(avg(team))}</span></div>
   <table><thead><tr><th>玩家</th><th>文明</th><th>赛前团排分</th></tr></thead>
   <tbody>${team.map(([civ,elo,who],j)=>`<tr class="${who?'feature':''}"><td class="${who}">${who?names[who]:'玩家 '+(j+1)}</td><td>${esc(civ)}</td><td>${elo}</td></tr>`).join('')}</tbody></table></section>`).join('')}</div>
-  <p class="muted">其余玩家按队内顺序编号，不代表出生位置。</p>
+  ${Inside.btn(id)}<p class="muted">其余玩家按队内顺序编号，不代表出生位置。</p>
   <a class="link" href="https://www.aoe2insights.com/match/${id}/" target="_blank" rel="noopener noreferrer">在 AoE2 Insights 核对这场比赛 ↗</a>`
   $('.close').onclick=()=>modal.close()
   modal.showModal()
