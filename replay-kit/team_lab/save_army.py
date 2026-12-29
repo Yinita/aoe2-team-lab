@@ -27,7 +27,8 @@ _RESOURCES = ("food", "wood", "stone", "gold")
 # Only classes corroborated by SAGE and known DE records. Explicit unit
 # exceptions cover siege; civilians must also reconcile against #37.
 _MILITARY = {0, 6, 12, 18, 36, 47}
-_LIVESTOCK = {594, 705, 1060, 1243, 1245, 1598, 1600, 1963, 2590}
+_HERD_NAMES = {305: b"LLAMAA", 1596: b"Cow Black", 1963: b"LLAMAB"}
+_LIVESTOCK = {594, 705, 1060, 1243, 1245, 1598, 1600, 2590, *_HERD_NAMES}
 _SHIPS = {539, 831, 1103, 2626}
 _CIVILIAN_SHIPS = {(20, 545), (21, 13), (21, 2630)}
 _TREBUCHETS = {42: (54, b"TREBU"), 331: (51, b"PTREB")}
@@ -167,9 +168,12 @@ def _earlier(block, uid, build):
         _check(250 < end - start < 10000)
         keyid, current, base, _, group = struct.unpack_from("<5h", block, start + 1)
         _check(keyid == t and current > 0 and base > 0)
-        if group == 58 and uid in _LIVESTOCK:
-            if uid == 1963:
-                _check(block[start + 129 : start + 139] == b"\x60\x0a\x06\x00LLAMAB")
+        if group == 58 and t in _LIVESTOCK:
+            if t in _HERD_NAMES:
+                label = _HERD_NAMES[t]
+                pos = start + (94 if early else 129)
+                expected = struct.pack("<HH", 0x0A60, len(label)) + label
+                _check(block[pos : pos + len(expected)] == expected)
             _check(_POP not in block[start + 30 : start + 51])
             return current, group, ()
         _check(

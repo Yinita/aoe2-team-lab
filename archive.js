@@ -46,7 +46,8 @@
     $('snapshot-index').hidden=false
     txt('snapshot-coverage',saves.length+' 场比赛，共 '+frames.length+' 个时点，'+seats.length+' 条选手战损与采集记录，其中 '+n+' 条可核实存活军队价值。快照截至保存时刻，缺失值留空。')
     for(const g of saves) {
-      const a=make('a',g.map+' · '+clock(g.saves[0].time)+' ↗')
+      const who=g.teams.flat().find(p=>['Mr.Yo','Yo','旋律','XuanLv'].includes(p.name))
+      const a=make('a',(who?showName(who)+' · ':'')+g.map+' · '+g.saves.map(s=>clock(s.time)).join('、')+' ↗')
       a.href='?match='+encodeURIComponent(g.mid)+'#archive-saves'
       a.title='#'+g.mid+' '+g.event
       $('save-links').append(a)
@@ -66,6 +67,11 @@
   if (!linked(pilot)) state.value = 'unlinked'
   const inPool = (g, kind) => kind === 'all' || g.pool === kind
   txt('overview', '截至 ' + data.asof + '，共定位 ' + number(matches.length) + ' 条记录，合并中断段后为 ' + number(matches.filter(g=>g.status!=='stopped').length) + ' 场团战。高分团排要求八人赛前分均达 1,800。')
+  if(!matches.some(g=>g.status==='pending')) {
+    const n=key=>matches.filter(g=>g.status===key).length
+    $('overview').append(make('br'),make('span','已查完全部场次。完整录像 '+n('sync')+' 场，恢复录像 '+n('restored')+' 场，仅有指令 '+n('commands')+' 场，未通过核验 '+n('unverified')+' 场，未找到录像 '+n('not_found')+' 场。'))
+    state.querySelector('option[value=pending]')?.remove()
+  }
   $('library').hidden = false
   for (const [kind,label] of Object.entries(pools)) {
     const group = matches.filter(g => inPool(g,kind))
@@ -211,7 +217,10 @@
       txt('footnote','同一场比赛仅保留恢复后确认的胜负。')
     }
     if (g.status==='restored' && !g.prior) txt('footnote','只有恢复后的录像，存档时钟为 '+stamp(g.resume)+'。曲线从此后的第一个同步点开始，不补写前半局。该局不纳入指令与库存回测。')
-    if (g.status==='restored' && g.prior) txt('footnote','已续接 #'+g.prior+' 的库存记录。游戏时钟 '+stamp(g.resume)+' 起采用恢复后的录像，重叠读数已剔除。该局未用于指令与库存相关性回测。')
+    if (g.status==='restored' && g.prior) {
+      const chain=['#'+g.prior,...(g.intermediate||[]).map(p=>'#'+p.mid+'（'+stamp(p.time)+'）'),'#'+g.mid+'（'+stamp(g.resume)+'）']
+      txt('footnote','库存接续顺序为 '+chain.join(' → ')+'。括号内为各段恢复时钟，重叠读数已剔除。该局未用于指令与库存相关性回测。')
+    }
     $('commands-csv').hidden = !hasCommands(g)
     const table = $('players')
     table.replaceChildren()

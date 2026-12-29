@@ -85,8 +85,8 @@ window.Inside = (() => {
       '<div class="ob-foot"><span>'+(official.includes(String(id))?'微软公开录像 · 游戏指令':'AoE2 Insights')+' · 仅列已核验指令</span><a href="https://www.aoe2insights.com/match/'+id+'/" target="_blank" rel="noopener noreferrer">核对 #'+id+' ↗</a></div>'
     if (official.includes(String(id))) {
       const link=document.createElement('a')
-      link.href='archive.html?match='+encodeURIComponent(id)+(String(id)==='512216798'?'#archive-saves':'#detail')
-      link.textContent=String(id)==='512216798'?'存档战损 ↗':'库存曲线 ↗'
+      link.href='archive.html?match='+encodeURIComponent(id)+(['512216798','487751525','496274204'].includes(String(id))?'#archive-saves':'#detail')
+      link.textContent=['512216798','487751525','496274204'].includes(String(id))?'存档战损 ↗':'库存曲线 ↗'
       modal.querySelector('.ob-foot').prepend(link)
     }
     modal.querySelector('.ob-close').onclick=()=>modal.close()

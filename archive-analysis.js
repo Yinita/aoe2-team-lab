@@ -28,14 +28,14 @@ function grid(labels, rows) {
 const fields={enemy_kills:'击杀敌军',deaths_to_enemies:'被敌击杀',losses:'单位损失',converted_away:'被招降',conversions:'招降',resources_collected:'累计采集',army_value:'存活军队价值',military_population:'军队人口',food_collected:'食物',wood_collected:'木材',gold_collected:'黄金',stone_collected:'石料',enemy_buildings_razed:'拆敌建筑',buildings_lost:'建筑损失',civilian_population:'经济人口',all_units_value:'全部单位价值',dying_military:'死亡动画中的军队',dying_civilians:'死亡动画中的民用单位',army_check_method:'军队验算方法'}
 const units={42:'巨型投石机（展开）',331:'巨型投石机（打包）',1904:'火箭车',4:'弓箭手',2711:'精锐 Jomsviking',827:'高丽战车',125:'僧侣'}
 window.archiveSaveRows = function* (games) {
-  yield ['局号','游戏毫秒','距终局毫秒','队','队内序号','选手','文明','地图','数据来源',...Object.values(fields)]
+  yield ['局号','来源录像号','游戏毫秒','距终局毫秒','队','队内序号','选手','文明','地图','数据来源',...Object.values(fields)]
   for(const g of games) {
     if (!g.saves?.length) continue
     const roster=g.teams.flat()
     for(const s of g.saves) {
       for(const [index,p] of s.players.entries()) {
         const size=g.teams[0].length
-        yield [g.mid,s.time,s.remaining,1+Math.floor(index/size),index%size+1,roster[index].name,roster[index].civ,
+        yield [g.mid,s.recording||g.mid,s.time,s.remaining,1+Math.floor(index/size),index%size+1,roster[index].name,roster[index].civ,
           g.map,g.resume?'恢复存档':'局中存档',...Object.keys(fields).map(k=>p[k])]
       }
     }
@@ -61,7 +61,7 @@ window.drawArchiveSaves=g=>{
     top.append(el('h3',(g.resume?'恢复时存档 · ':'游戏存档 · ')+clock(s.time)),dl)
     const labels=names.map((name,i)=>(i<g.teams[0].length?'一队 ':'二队 ')+name)
     const view=(keys)=>grid(['选手',...keys.map(k=>fields[k])],s.players.map((p,i)=>[labels[i],...keys.map(k=>num(p[k]))]))
-    panel.append(top,el('p','距录像终局 '+(s.remaining/1000).toFixed(3)+' 秒。下表记录保存瞬间的状态，不能代替终局结算。','note'))
+    panel.append(top,el('p','来源 #'+(s.recording||g.mid)+'，距正式终局 '+(s.remaining/1000).toFixed(3)+' 秒。下表记录保存瞬间的状态，不能代替终局结算。','note'))
     for(const [i,p] of s.players.entries()) {
       if(!['Mr.Yo','Yo','旋律','XuanLv'].includes(names[i]))continue
       const focus=el('div',null,'snap-focus')
