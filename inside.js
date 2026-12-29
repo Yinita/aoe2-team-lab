@@ -1,7 +1,7 @@
 // Verified post-game observations stay outside Ratings.fit, including on historical views.
 window.Inside = (() => {
   'use strict'
-  const {games,fields,audit,forecast}=window.OBS
+  const {games,fields,audit,forecast,official=[]}=window.OBS
   const E=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])
   const mm=s=>Number.isFinite(s)?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):'—'
   const val=(n,k)=>Number.isFinite(n)?n.toFixed(k):'—'
@@ -41,7 +41,7 @@ window.Inside = (() => {
     const choices=list.map(r=>'<option value="'+r.id+'" '+(String(r.id)===preferred?'selected':'')+'>'+E(r.date.slice(0,10))+' · '+E(r.map)+' · '+E(r.label)+' · #'+r.id+'</option>').join('')
     target.innerHTML='<div class="ob-head"><div><strong>局内复盘</strong> <span>'+list.length+' / '+rows.length+' 局有数据</span></div>'+
       (list.length?'<div class="ob-select"><select aria-label="选择有局内数据的比赛">'+choices+'</select><button class="ob-action">查看这局 ↗</button></div>':'')+'</div>'+
-      '<p>'+(list.length?'可核对双方升代、前 20 分钟排队和市场交易。':'当前筛选尚无可匹配的局内记录。')+
+      '<p>'+(list.length?'可核对双方升代、前 20 分钟排队等记录。':'当前筛选尚无可匹配的局内记录。')+
       (kind==='pro'?'榜单只用赛果。':'未把缺失数据算作零。')+
       (kind==='duel'&&!list.length?' <a href="index.html#match-487059226">查看火车的职业赛示例 ↗</a>':'')+'</p>'+check()+testForecast()
     if(list.length)target.querySelector('button.ob-action').onclick=()=>open(target.querySelector('select').value)
@@ -82,7 +82,7 @@ window.Inside = (() => {
     const [duration,winner,...sides]=games[id]
     modal.innerHTML='<div class="ob-top"><div><h2 id="ob-title">'+E(game.map)+' · '+sides[0].length+'v'+sides[0].length+'</h2><span>'+E(game.date)+'　'+E(game.label)+'　游戏时长 '+mm(duration)+'</span></div><button class="ob-close" aria-label="关闭复盘">×</button></div>'+
       '<div class="ob-tabs">'+tabs.map(([title],i)=>'<button data-part="'+i+'">'+title+'</button>').join('')+'</div><div id="ob-report"></div>'+
-      '<div class="ob-foot"><span>数据来自 AoE2 Insights · 无击杀、损失及采集结算</span><a href="https://www.aoe2insights.com/match/'+id+'/" target="_blank" rel="noopener noreferrer">核对 #'+id+' ↗</a></div>'
+      '<div class="ob-foot"><span>'+(official.includes(String(id))?'微软公开录像 · 游戏指令':'AoE2 Insights')+' · 无击杀、损失及采集结算</span><a href="https://www.aoe2insights.com/match/'+id+'/" target="_blank" rel="noopener noreferrer">核对 #'+id+' ↗</a></div>'
     modal.querySelector('.ob-close').onclick=()=>modal.close()
     const track=p=>'<div class="ob-track" aria-hidden="true">'+['feudal','castle','imperial'].map((key,j)=>p[key]==null?'':'<i class="ob-t'+j+'" style="left:'+100*p[key]/duration+'%"></i>').join('')+'</div>'
     function draw(i){

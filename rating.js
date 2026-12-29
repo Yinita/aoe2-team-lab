@@ -10,6 +10,13 @@ const Ratings = (()=>{
    const end=instant(opts), start=end-opts.days*DAY
    return db.games.filter(g=>g[1]<end && g[1]>=start && (!opts.size||g[5].length===opts.size) && (opts.scope==='d1'?g[2]==='d1':db.events[g[2]][2]==='main'||(opts.scope!=='main'&&(db.events[g[2]][2]!=='show'||opts.scope==='all'))))
  }
+ // Standard normal CDF. Max absolute error < 8e-8 (A&S 26.2.17).
+ function normal(z){
+   if(!z)return .5
+   const u=Math.abs(z), t=1/(1+.2316419*u)
+   const tail=Math.exp(-u*u/2)/Math.sqrt(2*Math.PI)*t*(.319381530+t*(-.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))))
+   return z<0?tail:1-tail
+ }
  function fit(db,opts,interval=true){
    const end=instant(opts), games=select(db,opts)
    const cols=new Map(), people=new Map(), ties=new Map()
@@ -80,6 +87,7 @@ const Ratings = (()=>{
      p.rank=pos;previous=p.value;ranked.push(p)
    }
    // Gaussian approximation to the joint posterior, including roster nuisance terms.
+   let contrast=()=>null
    if(interval&&ranked.length){
      const h=Array.from({length:n},()=>new Float64Array(n))
      for(let i=0;i<n;i++)h[i][i]=prior[i]
@@ -91,6 +99,25 @@ const Ratings = (()=>{
        let d=h[i][j]
        for(let k=0;k<j;k++)d-=h[i][k]*h[j][k]
        h[i][j]=j===i?Math.sqrt(d):d/h[j][j]
+     }
+     // H = L L^T. The joint variance of a contrast is ||L^-1 c||².
+     // Keep every player and lineup in the solve, including unranked players.
+     contrast=(a,b)=>{
+       const left=people.get(a),right=people.get(b)
+       if(a===b||!left?.eligible||!right?.eligible)return null
+       const z=new Float64Array(n)
+       let variance=0
+       for(let i=0;i<n;i++){
+         let v=i===left.index?SCALE:i===right.index?-SCALE:0
+         for(let j=0;j<i;j++)v-=h[i][j]*z[j]
+         z[i]=v/h[i][i]
+         variance+=z[i]*z[i]
+       }
+       const delta=left.score-right.score,sd=Math.sqrt(variance),radius=1.95996398454*sd
+       const together=left.mates.get(b)||0
+       const opposed=left.games.filter(g=>g[g[5].includes(a)?6:5].includes(b)).length
+       return {delta,sd,lo:delta-radius,hi:delta+radius,pPositive:normal(delta/sd),
+               locked:left.signature===right.signature,together,opposed}
      }
      let seed=671057
      function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return (seed+.5)/4294967296}
@@ -106,7 +133,7 @@ const Ratings = (()=>{
      }
      ranked.forEach((p,i)=>{const v=pulls[i].sort((a,b)=>a-b);p.lo=v[50];p.hi=v[449]})
    }
-   return {end,games,series,people,ranked,sorted}
+   return {end,games,series,people,ranked,sorted,contrast}
  }
  return {fit,cutoff,instant,printable,shown,select}
 })()

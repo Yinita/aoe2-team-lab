@@ -9,6 +9,10 @@ const DAY=86400, min=R.cutoff(D.start), max=R.cutoff(D.asof)
 const defaults={clock:'23:59',scope:'pro',days:730,half:180,size:0,date:D.asof}
 const params=new URLSearchParams(location.search)
 const day=ts=>R.printable(ts-1)
+const known=new Set(D.games.flatMap(g=>[...g[5],...g[6]]))
+let left=known.has(params.get('left'))?params.get('left'):'Yo'
+let right=known.has(params.get('right'))?params.get('right'):'XuanLv'
+if(left===right)right=left==='XuanLv'?'Yo':'XuanLv'
 let opts,model,expanded=false,by='rank',timer,points=[]
 const visible=new Set(focus)
 const ids=Object.keys(defaults)
@@ -63,6 +67,45 @@ function table(){
  $('#more').hidden=ps.length<=15
  $('#more').textContent=expanded?'收起榜单 ↑':'展开全部 '+ps.length+' 人 ↓'
 }
+function saveView(){
+ if(location.protocol==='file:')return
+ const fields={...opts,half:Number.isFinite(opts.half)?opts.half:0}
+ if(left!=='Yo'||right!=='XuanLv')Object.assign(fields,{left,right})
+ history.replaceState(null,'','?'+new URLSearchParams(fields)+location.hash)
+}
+function compare(){
+ const people=model.people, a=people.get(left), b=people.get(right)
+ const names=[...new Set([...people.keys(),left,right])].sort((u,v)=>u.localeCompare(v,'en'))
+ for(const [id,selected,other] of [['pairA',left,right],['pairB',right,left]]){
+   const box=$('#'+id)
+   box.innerHTML=names.map(u=>{
+     const player=people.get(u), state=player?(player.eligible?player.n+' 局':'未达标'):'无记录'
+     return '<option value="'+esc(u)+'" '+(u===other?'disabled':'')+'>'+name(u)+' · '+state+'</option>'
+   }).join('')
+   box.value=selected
+ }
+ const stats=$('#pairStats'),summary=$('#pairSummary'),c=model.contrast(left,right)
+ if(!c){
+   stats.textContent='本期样本不足'
+   summary.textContent=[left,right].flatMap(u=>{
+     const p=people.get(u)
+     return p?.eligible?[]:[R.shown(u)+(p?' 有 '+p.n+' 局、'+p.series.size+' 组，尚未入榜':' 暂无记录')]
+   }).join('，')+'。两人均入榜后才显示分差，可扩大时间窗口或调整赛事范围。'
+   return
+ }
+ const signed=x=>Math.abs(x)<.05?'0.0':(x>0?'+':'−')+Math.abs(x).toFixed(1)
+ const probability=c.pPositive>.9995?'&gt;99.9%':c.pPositive<.0005?'&lt;0.1%':(100*c.pPositive).toFixed(1)+'%'
+ stats.innerHTML='<div>分差 · A − B<b>'+signed(c.delta)+'</b></div>'+
+   '<div>95% 可信区间<b>'+signed(c.lo)+' 至 '+signed(c.hi)+'</b></div>'+
+   '<div>A 分数更高的概率<b>'+probability+'</b></div>'
+ const away=p=>p.n-p.partner[1]
+ const evidence=c.locked?'两人每局都同队，无法分开估计个人贡献。':
+   c.lo<=0&&c.hi>=0?'区间包含零，尚难区分个人高下。':'当前模型倾向 '+R.shown(c.delta>0?left:right)+' 领先。'
+ summary.textContent=evidence+'本期对阵 '+c.opposed+' 局、同队 '+c.together+' 局。A、B 离开各自最常搭档的场次分别为 '+away(a)+' / '+a.n+' 和 '+away(b)+' / '+b.n+'。概率不代表交手胜率。'
+}
+$('#pairA').onchange=e=>{left=e.target.value;compare();saveView()}
+$('#pairB').onchange=e=>{right=e.target.value;compare();saveView()}
+$('#pairSwap').onclick=()=>{[left,right]=[right,left];compare();saveView()}
 function render(){
  if(!$('#date').checkValidity()||!$('#date').value||!$('#clock').value)return
  opts=get()
@@ -89,7 +132,7 @@ function render(){
  $('#scopeInfo summary').textContent='本期赛事与收录情况 · '+(games.length-some)+' 局有对局号，'+some+' 局来自逐图战报'
  $('#coverage').textContent='两年快照共收录 '+D.games.length+' 局（含表演赛）。The League 一级联赛循环赛、季后赛与总决赛共 167 图，可确认实际阵容 '+D.games.filter(g=>g[2]==='d1').length+' 图。没有确认阵容的比赛不分配给个人，第五名加赛另行排除。'
  $('#query').value='';expanded=false;table()
- if(location.protocol!=='file:')history.replaceState(null,'','?'+new URLSearchParams({...opts,half:Number.isFinite(opts.half)?opts.half:0})+location.hash)
+ compare();saveView()
  timeline()
 }
 function timeline(){
@@ -151,7 +194,7 @@ $('#seek').max=(max-min)/DAY
 for(const id of ['half','days'])for(const option of $('#'+id).options)if(+option.value){option.value=option.text;option.text+=' 天'}
 set(Object.fromEntries(params))
 for(const k of ids)$('#'+k).onchange=render
-$('#reset').onclick=()=>{set(defaults);render()}
+$('#reset').onclick=()=>{left='Yo';right='XuanLv';set(defaults);render()}
 $('#now').onclick=()=>{$('#date').value=D.asof;$('#clock').value='23:59';render()}
 function advance(d){$('#date').value=day(Math.max(min,Math.min(max,R.cutoff(opts.date)+d*DAY)));render()}
 $('#prev').onclick=()=>advance(-1);$('#next').onclick=()=>advance(1)

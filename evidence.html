@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>火车与旋律 · 局内数据与模型验证</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="pro.css?v=4"><link rel="stylesheet" href="evidence.css?v=4">
+<script defer src="evidence-data.js?v=4"></script><script defer src="evidence.js?v=4"></script>
+</head>
+<body>
+<header><div class="wrap top"><a class="brand" href="index.html"><b>II</b> 职业团战榜</a><nav><a href="duel.html">高分团排 ↗</a><a href="#engine">实测曲线 ↓</a><a href="#audit">模型验证 ↓</a></nav></div></header>
+<main class="wrap">
+<div class="intro"><div><div class="tag">AGE OF EMPIRES II　 /　MATCH EVIDENCE</div><h1>火车与旋律，差距有多大？</h1><p id="period"></p></div><a href="index.html?left=Yo&amp;right=XuanLv">调整日期或换选手 ↗</a></div>
+<section class="box lead">
+ <div><div class="k">职业团战 · Yo 减旋律</div><div class="big" id="gap"></div><strong id="verdict"></strong><p class="muted" id="ci"></p></div>
+ <div id="teammates"></div>
+</section>
+<section id="direct" class="box">
+ <div class="row"><h2>两人同场，实际做了什么？</h2><span class="type">高分团排 · 普通录像</span></div>
+ <div id="duel"></div>
+ <details open><summary>赛前分更高的队友，在局内也领先吗？</summary><div id="strict"></div></details>
+ <details><summary>查看 CNZS 邀请赛的五场直接交手</summary><div id="shared"></div><p>五张图来自同一组表演赛，Yo 所在队赢了三张。默认职业榜只收正赛和资格赛。每图一场，无法区分地图专长、文明和固定阵容的影响。</p></details>
+</section>
+<section class="box" id="engine">
+ <div class="row"><h2>击杀、战损与资源曲线</h2><span class="type warn">2021 单挑样例 · 不计入团战</span></div>
+ <p class="muted" id="coverage"></p>
+ <div class="row pick"><select id="sample" aria-label="选择 CaptureAge 单挑样例"></select>
+ <div class="buttons"><button id="army" aria-pressed="true">军队价值</button><button id="eco" aria-pressed="false">累计采集</button></div></div>
+ <div class="drawing">
+ <div id="readout" aria-live="polite"></div>
+ <div id="plot"></div>
+ <input id="cursor" type="range" min="0" step="1" aria-label="选择游戏时刻">
+ </div>
+ <div id="boxscore"></div>
+ <p class="muted" id="caption"></p>
+ <details><summary>统计定义、缺失值与局限</summary>
+ <p>来源为 <a href="https://huggingface.co/datasets/Siewart/sage">SAGE 公开数据</a>中的 King of the Desert IV，每分钟一帧并含终局。这九局 Yo 全胜，选择偏差很大。S06G3 中 Yo 击杀 128、损失 172，依然取胜。</p>
+ <p>击杀和损失来自可归因到敌方的单位死亡事件，排除建筑、中立单位及友军。军事和经济按目标类别拆分。它与游戏结算口径可能有差异。采集为食、木、金、石四项累计采集的合计，显示到整数。</p>
+ <p>军队价值按快照时持有者重造存活军事单位所需的四资源成本相加，四资源等权，不含科技与建筑，包含初始斥候和招降单位。人口或成本无法核对就断开曲线，未在两帧间补值。单位克制、地形与控兵都会影响同等成本的战斗力。</p>
+ <p>普通 <a href="https://github.com/happyleavesaoc/aoc-mgz">DE 录像</a>可供指令解析。完整状态通常需要在对应版本游戏中重放并采集。<a href="https://captureage.com/cade/docs/cade-latest/caderecs">CaptureAge 录制说明 ↗</a></p>
+ </details>
+</section>
+<section id="audit" class="box">
+ <div class="row"><h2>用后来的比赛检验预测</h2><span class="type">职业团战 · 按系列赛留出</span></div>
+ <p id="folds"></p>
+ <div class="checks"><div><h3>胜负概率预测误差</h3><div id="metrics"></div><p class="muted">两列越小越好。Brier 是预测概率与赛果之间的均方误差，对数损失对过度自信的错误更敏感。</p></div>
+ <div><h3>换一套条件，分差会变吗？</h3><div id="settings"></div><p class="muted">单位为模型分，正数倾向 Yo。每个条件下的 95% 近似后验区间均跨过零。</p></div></div>
+ <p class="finding" id="gain"></p><details><summary>查看稳定性、误差范围与复核方法</summary><div id="method"></div></details>
+</section>
+<footer><a href="index.html">← 回职业榜</a><span>AoE II · 独立社区分析</span><a href="duel.html">火车 vs 旋律 ↗</a></footer>
+</main>
+</body></html>
