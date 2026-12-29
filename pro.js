@@ -6,7 +6,7 @@ const focus=['Hera','Liereyy','Yo','TheViper','XuanLv']
 const colors=['#087468','#b54b22','#365fa7','#916528','#8853a4']
 const aliases=['','少年','火车','蛇哥','XuanLv']
 const DAY=86400, min=R.cutoff(D.start), max=R.cutoff(D.asof)
-const defaults={scope:'pro',days:730,half:180,size:0,date:D.asof}
+const defaults={clock:'23:59',scope:'pro',days:730,half:180,size:0,date:D.asof}
 const params=new URLSearchParams(location.search)
 const day=ts=>R.printable(ts-1)
 let opts,model,expanded=false,by='rank',timer,points=[]
@@ -20,8 +20,8 @@ function set(obj){
   }
 }
 function get(){
- const {date,scope,size,days,half}=Object.fromEntries(ids.map(k=>[k,$('#'+k).value]))
- return {date,scope,size:+size,days:+days,half:+half||Infinity}
+ const {date,scope,size,days,half,clock}=Object.fromEntries(ids.map(k=>[k,$('#'+k).value]))
+ return {date,scope,clock,size:+size,days:+days,half:+half||Infinity}
 }
 function rate(p){return (100*p.won/p.n).toFixed(1)+'%'}
 function rank(p){return p?.rank?'#'+p.rank:'—'}
@@ -42,7 +42,7 @@ function show(u){
    $('#log').innerHTML=filtered.slice(0,n).map(g=>{
     const win=g[5].includes(u), recap=g[0]==null
     const view=recap?'<a target="_blank" rel="noopener" href="'+esc(D.refs[g[7]])+'">战报 ↗</a>':'<a target="_blank" rel="noopener" href="https://www.aoe2insights.com/match/'+g[0]+'/">#'+g[0]+' ↗</a>'
-    return '<div class="entry"><div class="row"><span>'+(recap?g[8]+' 赛事日':R.printable(g[1]))+' · '+esc(D.events[g[2]][0])+'</span>'+view+'</div><b class="'+(win?'win':'loss')+'">'+(win?'胜':'负')+'　'+esc(g[4])+'</b>　<span>'+g[5].length+'v'+g[5].length+'</span><div>'+join(g[win?5:6])+' <span>vs</span> '+join(g[win?6:5])+'</div></div>'
+    return '<div class="entry"><div class="row"><span>'+(recap?g[8]+' 赛事日':R.printable(g[1])+' '+new Date((g[1]+8*3600)*1000).toISOString().slice(11,16))+' · '+esc(D.events[g[2]][0])+'</span>'+view+'</div><b class="'+(win?'win':'loss')+'">'+(win?'胜':'负')+'　'+esc(g[4])+'</b>　<span>'+g[5].length+'v'+g[5].length+'</span><div>'+join(g[win?5:6])+' <span>vs</span> '+join(g[win?6:5])+'</div></div>'
    }).join('')
    $('#load').hidden=filtered.length<=n
  }
@@ -63,12 +63,12 @@ function table(){
  $('#more').textContent=expanded?'收起榜单 ↑':'展开全部 '+ps.length+' 人 ↓'
 }
 function render(){
- if(!$('#date').checkValidity()||!$('#date').value)return
+ if(!$('#date').checkValidity()||!$('#date').value||!$('#clock').value)return
  opts=get()
  const end=R.cutoff(opts.date)
  $('#seek').value=(end-min)/DAY
  $('#prev').disabled=end<=min;$('#next').disabled=end>=max
- $('#window').textContent=R.printable(Math.max(end-opts.days*DAY,min-DAY))+' 至 '+opts.date
+ $('#window').textContent=R.printable(Math.max(R.instant(opts)-opts.days*DAY,min-DAY))+' 至 '+opts.date
  model=R.fit(D,opts)
  const {games,ranked,series}=model
  $('#summary').textContent=games.length+' 局 · '+series.size+' 组比赛 · '+ranked.length+' 人入榜'
@@ -91,7 +91,7 @@ function render(){
  timeline()
 }
 function timeline(){
- const end=model.end
+ const end=R.cutoff(opts.date)
  const count=Math.min(26,Math.floor((end-min)/DAY)+1)
  points=Array.from({length:count},(_,i)=>{
    const when=count===1?end:min+DAY*Math.round((end-min)*i/(DAY*(count-1)))
@@ -150,8 +150,8 @@ for(const id of ['half','days'])for(const option of $('#'+id).options)if(+option
 set(Object.fromEntries(params))
 for(const k of ids)$('#'+k).onchange=render
 $('#reset').onclick=()=>{set(defaults);render()}
-$('#now').onclick=()=>{$('#date').value=D.asof;render()}
-function advance(d){$('#date').value=day(Math.max(min,Math.min(max,model.end+d*DAY)));render()}
+$('#now').onclick=()=>{$('#date').value=D.asof;$('#clock').value='23:59';render()}
+function advance(d){$('#date').value=day(Math.max(min,Math.min(max,R.cutoff(opts.date)+d*DAY)));render()}
 $('#prev').onclick=()=>advance(-1);$('#next').onclick=()=>advance(1)
 $('#seek').oninput=()=>{
  const at=day(min+DAY*Number($('#seek').value))
@@ -173,7 +173,7 @@ for(const view of ['rank','score'])$('#'+view+'By').onclick=()=>{
 $('#close').onclick=()=>$('#detail').close()
 $('#csv').onclick=()=>{
  const head=['截至日期','窗口天数','半衰期','范围','赛制','名次','选手','实力分','80%下界','80%上界','胜场','总局','加权局数']
- const rows=model.ranked.map(p=>[opts.date,opts.days,opts.half,$('#scope').selectedOptions[0].text,$('#size').selectedOptions[0].text,p.rank,R.shown(p.u),p.score.toFixed(2),p.lo,p.hi,p.won,p.n,p.w.toFixed(2)])
+ const rows=model.ranked.map(p=>[opts.date+' '+opts.clock,opts.days,Number.isFinite(opts.half)?opts.half:'不衰减',$('#scope').selectedOptions[0].text,$('#size').selectedOptions[0].text,p.rank,R.shown(p.u),p.score.toFixed(2),p.lo,p.hi,p.won,p.n,p.w.toFixed(2)])
  const csv=[head,...rows].map(r=>r.map(x=>'"'+String(x).replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n')
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='aoe2-'+opts.date+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)

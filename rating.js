@@ -3,14 +3,15 @@
 const Ratings = (()=>{
  const DAY=86400, SCALE=400/Math.LN10
  const cutoff = iso=>Date.parse(iso+'T00:00:00+08:00')/1000+DAY
+ const instant=opts=>opts.clock?Date.parse(opts.date+'T'+opts.clock+':00+08:00')/1000+60:cutoff(opts.date)
  const printable = ts=>new Date((ts+8*3600)*1000).toISOString().slice(0,10)
  const shown = u=>({Yo:'Mr.Yo',XuanLv:'旋律',JorDan_AoE:'JorDan',Bad_Koala:'Bad Koala',The_Dragonstar:'The Dragonstar',Cloud_XXX:'Cloud','Cloud_(Taiwanese_player)':'Cloud'})[u]||u.replaceAll('_',' ')
  function select(db,opts){
-   const end=cutoff(opts.date), start=end-opts.days*DAY
+   const end=instant(opts), start=end-opts.days*DAY
    return db.games.filter(g=>g[1]<end && g[1]>=start && (!opts.size||g[5].length===opts.size) && (opts.scope==='d1'?g[2]==='d1':db.events[g[2]][2]==='main'||(opts.scope!=='main'&&(db.events[g[2]][2]!=='show'||opts.scope==='all'))))
  }
  function fit(db,opts,interval=true){
-   const end=cutoff(opts.date), games=select(db,opts)
+   const end=instant(opts), games=select(db,opts)
    const cols=new Map(), people=new Map(), ties=new Map()
    function column(key){if (!cols.has(key)) cols.set(key,cols.size);return cols.get(key)}
    const series=new Map()
@@ -107,6 +108,6 @@ const Ratings = (()=>{
    }
    return {end,games,series,people,ranked,sorted}
  }
- return {fit,cutoff,printable,shown,select}
+ return {fit,cutoff,instant,printable,shown,select}
 })()
 if(typeof module!=='undefined')module.exports=Ratings

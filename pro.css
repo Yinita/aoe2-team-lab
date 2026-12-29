@@ -5,3 +5,8 @@
 @media(max-width:390px){nav{gap:6px;font-size:11px}.top{gap:4px}.brand b{display:none}.date button,.date input{padding:0 5px}#stars button{padding:9px}#stars button:last-child .num span{display:none}.params label{font-size:12px}#stars .alias{display:none}}
 .canvas{overflow:hidden}
 @media(max-width:350px){.date label{font-size:10px}.date button,.date input{padding:0 4px}.date>div{max-width:75%}.dates{font-size:9px}.settings{padding:10px}.top nav{gap:8px}.top nav span{display:none}.top nav a{font-size:11px}.graph{padding:12px}}
+#csv,#showAll{flex:none}
+
+#clock{border-left:1px solid var(--line);padding-inline:7px;width:92px}
+@media(max-width:760px){.date{display:block}.date label{max-width:none;margin-bottom:5px}.date>div{max-width:none;justify-content:start}.date input{flex:1 1 auto}#clock{width:83px;flex:none}.date button{padding-inline:9px}}
+@media(max-width:350px){.date button{padding-inline:6px}#clock{width:77px;padding-inline:3px}}
