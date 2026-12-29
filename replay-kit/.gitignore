@@ -1,0 +1,9 @@
+*.zip
+*.csv
+*.png
+*.aoe2record
+*.caderec
+__pycache__/
+*.pyc
+AoE2-private/
+reference/

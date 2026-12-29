@@ -6,9 +6,11 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="pro.css?v=4"><link rel="stylesheet" href="evidence.css?v=4">
 <script defer src="evidence-data.js?v=4"></script><script defer src="evidence.js?v=4"></script>
+<link rel="stylesheet" href="stock.css?v=5">
+<script defer src="stock-data.js?v=5"></script><script defer src="stock.js?v=5"></script>
 </head>
 <body>
-<header><div class="wrap top"><a class="brand" href="index.html"><b>II</b> 职业团战榜</a><nav><a href="duel.html">高分团排 ↗</a><a href="#engine">实测曲线 ↓</a><a href="#audit">模型验证 ↓</a></nav></div></header>
+<header><div class="wrap top"><a class="brand" href="index.html"><b>II</b> 职业团战榜</a><nav><a href="duel.html">高分团排 ↗</a><a href="#stock">团排曲线 ↓</a><a href="#audit">模型验证 ↓</a></nav></div></header>
 <main class="wrap">
 <div class="intro"><div><div class="tag">AGE OF EMPIRES II　 /　MATCH EVIDENCE</div><h1>火车与旋律，差距有多大？</h1><p id="period"></p></div><a href="index.html?left=Yo&amp;right=XuanLv">调整日期或换选手 ↗</a></div>
 <section class="box lead">
@@ -20,6 +22,21 @@
  <div id="duel"></div>
  <details open><summary>赛前分更高的队友，在局内也领先吗？</summary><div id="strict"></div></details>
  <details><summary>查看 CNZS 邀请赛的五场直接交手</summary><div id="shared"></div><p>五张图来自同一组表演赛，Yo 所在队赢了三张。默认职业榜只收正赛和资格赛。每图一场，无法区分地图专长、文明和固定阵容的影响。</p></details>
+</section>
+<section class="box" id="stock">
+ <div class="row"><h2>团战中的资源库存</h2><span class="type">DE 录像 · 同步点</span></div>
+ <p class="muted">读数来自每个同步时刻的食物、木材、黄金和石料库存合计。花费、市场、进贡和退款都会改变余额。<strong>这些录像没有可核验的累计采集、击杀战损或军队价值。</strong></p>
+ <div class="row pick"><select id="stock-game" aria-label="选择团战"></select><div class="stock-pair"><select class="y" id="stock-left" aria-label="库存选手 A"></select><span>与</span><select class="x" id="stock-right" aria-label="库存选手 B"></select></div></div>
+ <div class="drawing">
+  <div id="stock-values" aria-live="polite"></div>
+  <div id="stock-plot"></div>
+  <input type="range" id="stock-step" min="0" step="1" aria-label="选择库存观测时刻">
+ </div>
+ <div id="stock-foot" class="row"><span id="stock-clock"></span><div><a id="stock-link">同局升代与指令 ↗</a>　<button id="stock-csv" type="button">导出本局 CSV ↓</button></div></div>
+ <p id="stock-test" class="finding"></p>
+ <details><summary>库存读数能核对到什么程度？</summary><p id="stock-proof"></p>
+ <p>单挑样本与这批团战的游戏版本不同。交叉核对只用于确认字段含义。图中按游戏内时钟标注原始观测点，连线只显示走势。最后一个观测点可能早于比赛结束。两队其他成员按同局复盘的顺序匿名显示。</p>
+ <p><a href="https://huggingface.co/datasets/Siewart/sage/tree/4a5f43317d1afec1e49a0c6950cf10b09abc0f58/may2026">SAGE 校验来源 ↗</a>　<a href="https://github.com/librematch/genie/blob/main/docs/DEBUGGING.md">原生模拟器的版本限制 ↗</a>　<a href="https://github.com/Yinita/aoe2-team-lab/tree/main/replay-kit">解析代码与 Windows 复核 ↗</a>　<a href="#engine">单挑引擎样例 ↓</a></p></details>
 </section>
 <section class="box" id="engine">
  <div class="row"><h2>击杀、战损与资源曲线</h2><span class="type warn">2021 单挑样例 · 不计入团战</span></div>

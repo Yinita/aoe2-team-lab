@@ -83,6 +83,12 @@ window.Inside = (() => {
     modal.innerHTML='<div class="ob-top"><div><h2 id="ob-title">'+E(game.map)+' · '+sides[0].length+'v'+sides[0].length+'</h2><span>'+E(game.date)+'　'+E(game.label)+'　游戏时长 '+mm(duration)+'</span></div><button class="ob-close" aria-label="关闭复盘">×</button></div>'+
       '<div class="ob-tabs">'+tabs.map(([title],i)=>'<button data-part="'+i+'">'+title+'</button>').join('')+'</div><div id="ob-report"></div>'+
       '<div class="ob-foot"><span>'+(official.includes(String(id))?'微软公开录像 · 游戏指令':'AoE2 Insights')+' · 无击杀、损失及采集结算</span><a href="https://www.aoe2insights.com/match/'+id+'/" target="_blank" rel="noopener noreferrer">核对 #'+id+' ↗</a></div>'
+    if (official.includes(String(id)) && location.pathname.endsWith('duel.html')) {
+      const link=document.createElement('a')
+      link.href='evidence.html?match='+encodeURIComponent(id)+'#stock'
+      link.textContent='库存曲线 ↗'
+      modal.querySelector('.ob-foot').prepend(link)
+    }
     modal.querySelector('.ob-close').onclick=()=>modal.close()
     const track=p=>'<div class="ob-track" aria-hidden="true">'+['feudal','castle','imperial'].map((key,j)=>p[key]==null?'':'<i class="ob-t'+j+'" style="left:'+100*p[key]/duration+'%"></i>').join('')+'</div>'
     function draw(i){

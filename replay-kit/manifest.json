@@ -1,0 +1,104 @@
+{
+  "pilot": "493892817",
+  "games": {
+    "493892817": {
+      "build": 180059,
+      "sha256": "160130bc3e53e51a5c396040ef3497df96d565ab5f2f39e9ce7cbe249586690f",
+      "duration_ms": 2387958,
+      "roster_sha256": "c4e362e5ca5ac583985a6902d4302eea10e5196fd3a2b3eca4b10110a4539acf",
+      "when": "2026-07-22 00:23",
+      "map": "Nomad",
+      "won": 1
+    },
+    "522754180": {
+      "build": 188329,
+      "sha256": "aa4d04503e6313920f74f2609742c5d3982a555d1990adfb2cbffca34bf96adf",
+      "duration_ms": 3432204,
+      "roster_sha256": "bdc15003110c45085ecec71398697bdac55a7383618f5b48d99ed10d1fdfff5e",
+      "when": "2026-11-22 04:00",
+      "map": "Nomad",
+      "won": 0
+    },
+    "522282595": {
+      "build": 188329,
+      "sha256": "b25598861c5042b61d7b96472b54eb1a488cb55809000e1dd1c3a1b8a64b1554",
+      "duration_ms": 2181904,
+      "roster_sha256": "f21678c1ba3348f0c95a29439fe0d38aecbe928416989831e91215272370dba1",
+      "when": "2026-11-20 03:12",
+      "map": "Nomad",
+      "won": 0
+    },
+    "522258839": {
+      "build": 188329,
+      "sha256": "ccd44a41daeb5d34861949a735f92a74ce9887afb719aacc81cfb68f142be8e9",
+      "duration_ms": 2037226,
+      "roster_sha256": "9abb6d0ac8062bf61ea7862ec5e902cb5b6ed8265454d6e2c83acc4b34c475b1",
+      "when": "2026-11-20 01:00",
+      "map": "MegaRandom",
+      "won": 1
+    },
+    "521403076": {
+      "build": 188329,
+      "sha256": "ca6d48136a67bf25e98ba621f01761e54f62a571313dfea00017522c82d05ac6",
+      "duration_ms": 2501928,
+      "roster_sha256": "e3ca87c0f9857b0bea43d5d73e5832b3d0f051a66844ebd1fcccf74ed9a033e7",
+      "when": "2026-11-16 01:15",
+      "map": "Arena",
+      "won": 1
+    },
+    "519163973": {
+      "build": 188329,
+      "sha256": "01ac4ec5255330ec625a1aa4f369c59817ea84c73d97ad677cd7b3899a60d21b",
+      "duration_ms": 2350409,
+      "roster_sha256": "5376e64b2e33f2cdc88aa27f145b842ef8aea1c9e720bdaf6188bcd8eb4839d5",
+      "when": "2026-11-07 01:24",
+      "map": "African Clearing",
+      "won": 0
+    },
+    "519159532": {
+      "build": 188329,
+      "sha256": "6ba1952d1167e427ce32cc96f7249e3961e83bfa3f178d6f2eddebb79140840f",
+      "duration_ms": 1782017,
+      "roster_sha256": "383d7b0f8295d900628035ed9778b1ed172be93e68f6488b4cd1a824b98592e4",
+      "when": "2026-11-07 01:03",
+      "map": "African Clearing",
+      "won": 1
+    },
+    "518465698": {
+      "build": 188329,
+      "sha256": "a5fea197c7373a3e76fa29e16820c24296d9fc6de9a97caed0ed52345c0c9d9f",
+      "duration_ms": 2360271,
+      "roster_sha256": "72589210c73f3a2bedbfb0f310049c3ec43f11cd8819fbbbe7cd57dd78ec5b1d",
+      "when": "2026-11-03 22:33",
+      "map": "Fortified Clearing",
+      "won": 0
+    },
+    "518456111": {
+      "build": 188329,
+      "sha256": "c6aaf527e6997a5afbcde8e8f688afc94e99b8c1b0cfa35ae05c04031805e7f3",
+      "duration_ms": 2160586,
+      "roster_sha256": "5fab8ebd0e66bdb4a1b7910749243a4d57683b60cb596d545ed8f5660f9c29dd",
+      "when": "2026-11-03 21:39",
+      "map": "African Clearing",
+      "won": 0
+    },
+    "504224673": {
+      "build": 180059,
+      "sha256": "f19c13b9d6a79e0ef46b2b331423ed051febda12090fe3c751534d374b6ec506",
+      "duration_ms": 3881988,
+      "roster_sha256": "f0e47114bcd3b4ae519a89f4af6ed71277f6d6c01c0c8a92db44bc4891c36fc9",
+      "when": "2026-09-04 22:13",
+      "map": "Arena",
+      "won": 1
+    },
+    "504218574": {
+      "build": 180059,
+      "sha256": "e008b61f0da847293a0dafd7ce6778877bf3459dbe776e932d8defcab95d1ab6",
+      "duration_ms": 2429496,
+      "roster_sha256": "f0e47114bcd3b4ae519a89f4af6ed71277f6d6c01c0c8a92db44bc4891c36fc9",
+      "when": "2026-09-04 21:43",
+      "map": "Arena",
+      "won": 1
+    }
+  }
+}

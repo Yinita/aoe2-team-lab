@@ -1,0 +1,5 @@
+#stock .pick{gap:10px}#stock-game{flex:1;min-width:230px;max-width:100%;width:auto}.stock-pair,#stock-values{display:flex;align-items:center;gap:10px}.stock-pair{max-width:100%}.stock-pair select{width:auto;max-width:44%;flex:1;font-weight:600}
+#stock-values{flex-wrap:wrap;font-weight:600;gap:5px 22px;line-height:1.5}#stock-values time{font-size:16px}#stock-values b{font-size:18px}
+#stock-plot svg{display:block;cursor:crosshair;touch-action:pan-y}#stock-foot{gap:6px 12px;color:#526960;font-size:12px;margin-top:10px}#stock-csv{color:#00695d;font-weight:600}#stock-csv:hover{text-decoration:underline}
+@media(max-width:785px){#stock-game{flex-basis:100%}.stock-pair{width:100%;justify-content:space-between}.stock-pair select{padding:3px 5px;font-size:13px}.stock-pair span{font-size:12px}}
+@media(max-width:580px){#stock-values time{width:100%;font-size:14px}#stock-values{font-size:12px;gap:4px 13px}#stock-values b{font-size:15px}.stock-pair select{font-size:12px}#stock-game{font-size:13px}}
