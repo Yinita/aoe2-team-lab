@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="帝国时代 II 决定版高分 4v4 团排。比较火车和旋律的胜率、阵容差、地图表现与常见搭档，逐局核对赛前分。">
+<title>火车与旋律 · 高分团排对比</title>
+<style>
+:root{--green:#00695d;--dark:#123e39;--warm:#b54b22;--ink:#172e2b;--faint:#63716b;--line:#d9dfd7;--paper:#faf8f2;--soft:#efefe7;--serif:Georgia,"Noto Serif SC","Noto Serif CJK SC","Songti SC",serif}
+*{box-sizing:border-box}
+body,h1,h2,h3,p{margin:0}
+body{background:var(--paper);color:var(--ink);font:14px/1.6 system-ui,"Noto Sans CJK SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+button,select{color:inherit;font:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #e4be64;outline-offset:2px}
+button:not(:disabled):hover,a:hover{opacity:.74}
+a{text-decoration:none;color:var(--green)}
+header{background:var(--dark);color:white}
+.wrap{width:min(1080px,92%);margin:auto}
+.head,nav,.row,.subhead,.switch,.actions,.tags,.page,footer,.players{display:flex;align-items:center}
+.head,.row,.subhead,footer,.players{justify-content:space-between}
+.head{height:59px}
+.logo{font:700 17px var(--serif);display:flex;align-items:center;gap:10px;letter-spacing:.045em}
+.logo span{color:#e3bf83;font:700 16px Georgia;border:1px solid;padding:4px 6px}
+header a{color:#faf6ea}
+header a:last-child{font-size:13px}
+h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.35}
+h1{font-size:clamp(28px,4vw,40px);letter-spacing:.015em}
+h1 em{font:italic .69em Georgia;color:#949087;margin:0 .17em}
+h1 small{font-size:17px;font-weight:400;color:var(--faint);letter-spacing:0}
+h2{font-size:21px}
+h3{font-size:17px}
+.title{padding:31px 0 15px;display:flex;justify-content:space-between;align-items:end;gap:15px;flex-wrap:wrap}
+.kicker{font:700 11px/1.5 system-ui;letter-spacing:.15em;color:var(--green);margin-bottom:7px}
+.switch{border:1px solid var(--line);background:#f3f2e9;padding:3px;border-radius:8px;gap:3px}
+.switch button{font-weight:550;font-size:13px;padding:7px 13px;border-radius:5px;color:#44544e;white-space:nowrap}
+.switch button[aria-pressed=true]{background:var(--dark);color:white}
+.muted,small,.note,.dates{font-size:12px;color:var(--faint);font-weight:400}
+.dates{margin-bottom:16px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:5px;font-size:13px}
+.box{border:1px solid var(--line);border-radius:12px;background:#fffefa;overflow:hidden}
+.overview{display:grid;grid-template-columns:1fr 2fr 1fr}
+.side{padding:24px 26px;display:flex;flex-direction:column;justify-content:center;gap:5px;background:linear-gradient(130deg,#e8f2ec,#f2f6ef);color:var(--green);border-top:3px solid currentColor}
+.side.b{background:linear-gradient(225deg,#f9e9dc,#fcf5eb);text-align:right}
+.a{color:var(--green)}.b{color:var(--warm)}
+.bignum{font:700 clamp(33px,4.4vw,52px)/1.13 Georgia;letter-spacing:-.04em}
+.bignum small{display:block;color:var(--ink);line-height:2.2;font-family:system-ui;letter-spacing:normal}
+.results{font-size:14px;font-weight:600}
+.side h2 small{color:inherit;font:italic 15px Georgia}
+.center{padding:23px 28px;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:6px}
+.center h2{font-size:19px}
+.delta{font:700 28px Georgia}
+.delta span{font:500 13px system-ui;margin-left:5px}
+.range{margin:8px 7px 5px;position:relative;height:2px;background:#d9ded6}
+.range:before{position:absolute;content:"";left:50%;top:-8px;height:18px;width:1px;background:#7a867f}
+.range i{position:absolute;height:6px;border-radius:4px;background:#99b2a9;top:-2px}
+.range b{position:absolute;border-radius:50%;background:currentColor;top:-6px;margin-left:-7px;width:14px;height:14px;box-shadow:0 0 0 2px white}
+.center .note{font-size:12px}
+.tags{border-top:1px solid var(--line);padding:14px 22px;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px}
+.tags b{margin-left:6px}
+.tags button{color:var(--green);font-weight:600}
+.panel{margin-top:21px}
+nav{border-bottom:1px solid var(--line);gap:32px;padding:0 24px}
+nav button{font-weight:600;color:var(--faint);padding:15px 0 12px;border-bottom:3px solid transparent}
+nav [aria-pressed=true]{color:var(--green);border-color:currentColor}
+.content{padding:21px 24px}
+.row,.subhead{gap:12px;flex-wrap:wrap}
+.subhead{margin-bottom:15px}
+.subhead p{margin-top:4px}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
+.split h3{margin-bottom:10px}
+table{border-collapse:collapse;width:100%;text-align:right;font-size:13px;line-height:1.5}
+th,td{padding:10px;border-bottom:1px solid #e7e9e2}
+th{background:#f2f3ec;font-size:12px;font-weight:500;color:#5c665e}
+td:first-child,th:first-child{text-align:left}
+td{overflow-wrap:anywhere}
+td small{font-size:12px;display:block}
+tfoot{font-weight:700}
+.note{margin-top:12px;line-height:1.8}
+.legend{font-size:13px;padding:13px 15px;margin-top:15px;background:#edf4ee;color:#355752;border-radius:6px}
+.hero-note{margin:13px 1px 0;line-height:1.8;color:#485853;font-size:13px}
+.bars{display:flex;gap:3px;height:12px;margin:11px 0}
+.bars span{background:currentColor;border-radius:2px}
+.bars span:first-child{opacity:.42}
+.bars span:nth-child(2){opacity:.68}
+.blocks{display:grid;grid-template-columns:1fr 1fr;gap:24px;background:#f8f7f1;padding:18px;margin-bottom:20px;border-radius:7px}
+.blocks small{display:block}
+.blocks strong{font:700 23px Georgia}
+.blocks .row{gap:0}
+.maprow{display:grid;grid-template-columns:1.4fr 1fr 3fr 1fr .88fr;align-items:center;gap:14px;padding:10px 3px;border-bottom:1px solid var(--line)}
+.maprow>span{min-width:0;overflow-wrap:anywhere}
+.maprow b{font-size:15px}
+.maprow small{display:block}
+.maprow .a{text-align:right}
+.maprow button,.link{font-size:13px;color:var(--green);font-weight:550}
+.maprow button{text-align:right}
+.maphead{color:var(--faint);font-size:12px}
+.mirror{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.mirror span{background:var(--soft);height:8px;display:flex;border-radius:2px;overflow:hidden}
+.mirror span:first-child{justify-content:flex-end}
+.mirror i{background:currentColor;height:100%}
+select,.page button{border:1px solid var(--line);border-radius:6px;background:#fffefb;padding:6px 10px;font-size:13px}
+.actions,.page{gap:8px;flex-wrap:wrap}
+.actions select{max-width:165px}
+.page{justify-content:center;margin-top:14px;font-size:13px;gap:15px}
+.page button:disabled{color:#97a198;cursor:default}
+.games{width:100%;display:grid;text-align:left;grid-template-columns:1.48fr 1.25fr .84fr .78fr .72fr .55fr;padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px;gap:8px;align-items:center}
+.games>span{min-width:0;overflow-wrap:anywhere}
+.games>span:last-child{text-align:right;color:var(--green)}
+.games small{display:block}
+.games.header{background:var(--soft);font-size:12px;color:var(--faint)}
+button.games:hover{background:#ebf4ee;opacity:1}
+.win{color:var(--green);font-weight:700}
+.loss{color:#994526}
+dialog{border:0;border-radius:13px;background:#fffefa;margin:auto;padding:24px;color:inherit;width:min(800px,94%);max-height:90dvh}
+dialog::backdrop{background:#1029229c}
+dialog .split{gap:15px;margin:16px 0}
+dialog .row{margin-bottom:6px}
+dialog td,dialog th{padding:8px}
+dialog tr.feature td{font-weight:700;background:#f6f3e8}
+.close{font-size:24px;line-height:1;padding:4px 7px}
+details{margin-top:17px;border-bottom:1px solid var(--line);padding:8px 0 18px;color:#4e5d54;font-size:13px}
+summary{cursor:pointer;display:list-item;font-size:14px;color:var(--ink);font-weight:600}
+details p{max-width:920px;margin:10px 0}
+footer{padding:22px 0 32px;font-size:12px;color:var(--faint)}
+@media(max-width:860px){.side{padding:16px}.center{padding:19px}.title{align-items:start;flex-direction:column}.split{gap:20px}.maprow{gap:10px}.tags{justify-content:start;gap:12px 23px}}
+@media(max-width:680px){
+ .wrap{width:94%}.head{height:52px}.logo{font-size:15px}.title{padding:20px 0 11px;gap:13px}h1 small{font-size:14px}.switch{width:100%}.switch button{flex:1;padding:6px 3px;font-size:12px}.dates{font-size:12px;display:block}.dates span{display:block}
+ .overview{grid-template-columns:1fr 1fr}.center{grid-row:2;grid-column:1/-1;padding:15px 16px}.side{gap:1px;padding:13px 12px}.side h2{font-size:18px}.side h2 small{font-size:13px}.side .muted{font-size:11px}.center .delta{font-size:24px}.center h2{font-size:17px}.results{font-size:12px}.tags{padding:11px 14px;display:grid;grid-template-columns:1fr 1fr;font-size:12px;gap:6px}.tags button{text-align:left}.hero-note{font-size:12px}
+ .panel{margin-top:14px}.content{padding:15px 12px}.split{grid-template-columns:1fr}nav{padding:0 12px;gap:0;justify-content:space-between}nav button{font-size:13px;padding:13px 0 11px}.subhead{gap:10px}.subhead p{font-size:12px}.blocks{gap:14px;padding:12px}.blocks .row{display:block}.blocks strong{font-size:20px}.blocks small{font-size:11px}
+ th,td{padding:8px 5px;font-size:12px}td small{font-size:11px}.maprow{grid-template-columns:1.2fr 1fr 1fr .64fr;gap:5px;font-size:12px}.maprow .mirror{grid-column:1/-1;grid-row:2}.maprow .b,.maprow .a{text-align:center}.maprow button{font-size:12px}.maprow b{font-size:13px}.maprow small{font-size:11px}.maphead>span:nth-child(3){display:none}
+ .games{font-size:12px;grid-template-columns:1.2fr 1.2fr .64fr .57fr .57fr;gap:3px;padding:10px 1px}.games>span:nth-child(3){display:none}.games small{font-size:10px}.games.header{font-size:11px}.actions{width:100%}.actions select{width:48%;padding:6px}.page{gap:10px}dialog{padding:16px}dialog h2{font-size:18px}dialog .split{gap:10px}
+}
+@media(max-width:370px){.side h2 small{display:block;line-height:20px}.side{min-width:0}.switch button{font-size:11px}.head a{font-size:12px}.tags{gap:5px}nav button{font-size:12px}.bignum{font-size:29px}.content{padding-inline:10px}}
+</style>
+<header><div class="wrap head"><a class="logo" href="index.html"><span>II</span>职业团战榜</a><a href="kk.html">KK vs TheZero ↗</a></div></header>
+<main class="wrap">
+  <section class="title">
+    <div><p class="kicker">AOE II DE　 /　4V4 团队随机地图排位</p><h1>火车 <em>vs.</em> 旋律 <small>高分局对比</small></h1></div>
+    <div class="switch" id="scope" aria-label="样本范围">
+      <button data-scope="elite">八人 1800+</button><button data-scope="mates">队友 1800+</button><button data-scope="common">同期对比</button><button data-scope="avg">八人 1700+</button>
+    </div>
+  </section>
+  <div class="dates" id="scopeNote"></div>
+  <div id="overview" aria-live="polite"></div>
+  <section class="box panel" id="analysis">
+    <nav aria-label="分析维度"><button data-tab="maps">分图表现</button><button data-tab="strength">阵容强弱</button><button data-tab="partners">常见搭档</button><button data-tab="games">逐局战绩</button></nav>
+    <div id="detail" class="content"></div>
+  </section>
+  <details><summary>如何读懂分差与区间</summary>
+    <p>只看有胜负、八人赛前团排分齐全、实际时长至少 10 分钟的 4v4 随机地图排位。部分时长按常速估算。每场按比赛编号去重，同队局同时计入两人的总体战绩。高分门槛可以排除部分水平悬殊的比赛，不能据此判断玩家之间是否有付费关系。</p>
+    <p>“队友 1800+”要求全场均分和本人三名队友分别至少 1800，按玩家单独筛选。若仅一人达标，该局只进入此人的战绩。仅双方都入选才计入交手次数。“同期对比”取双方近期排位记录重合的完整自然日，时间均为北京时间。</p>
+    <p>阵容分差等于另外三位队友的平均分减对面四人的平均分。按低于 −50、−50 至 +50、高于 +50 分成三组，以两人合计的出场比例为相同权重，分别计算加权胜率。任意一人有一组少于 5 场，暂不折算。换算只能减轻分组比例带来的影响，无法完全控制地图、配合、位置和版本。</p>
+    <p>本页差值均为旋律减火车，单位为百分点。将两人同一自然日的全部场次放在一起，按日期重采样 3,000 次，报告 95% 区间。折算时固定三组共同权重。区间跨过零，说明现有数据不能可靠判断谁领先。所收录战绩并非全部对局，区间不含采样偏差。</p>
+    <p>公开比赛记录来自 <a href="https://www.aoe2insights.com/" target="_blank" rel="noopener noreferrer">AoE2 Insights ↗</a> 和 <a href="https://www.aoe2companion.com/" target="_blank" rel="noopener noreferrer">AoE II Companion ↗</a>。仅展示所选排位局的汇总及比赛信息，可在逐局详情核对公开记录。</p>
+  </details>
+  <footer><span>AOE II DE　·　团战数据专题</span><a href="index.html">查看职业团战榜 ↗</a></footer>
+</main>
+<dialog id="game" aria-label="单局详情"></dialog>
+<script src="duel.js"></script>
+<script>
+'use strict'
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)]
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])
+const names={a:'火车',b:'旋律'}, keys=['a','b']
+const num=n=>n.toFixed(1), pct=n=>num(n*100)+'%', sign=n=>(n>0?'+':'')+num(n).replace('-','−')
+const rate=({wins,n})=>n?`<b>${pct(wins/n)}</b><small>${wins} 胜 / ${n} 场</small>`:'—'
+const {views,games}=window.DUEL
+let scope='elite', tab='maps', mode='all', filter='all', level='', page=0
+const getRows=()=>views[scope].rows.map(([id,a,b])=>({id,a,b,...games[id]}))
+const both=r=>r.a!==null && r.b!==null
+const head=r=>both(r) && r.a!==r.b
+const same=r=>both(r) && r.a===r.b
+const notes={
+  elite:'八人赛前团排分均不低于 1800。',
+  mates:'全场均分和自己的三名队友均达 1800，按各自出场筛选。',
+  common:'八人均达 1800，只取双方近期记录重合的完整日期。',
+  avg:'全场均分至少 1800，八人都不低于 1700。'
+}
+function graph(d,ci){
+  if(!ci) return '<small>样本不足，暂不展示区间。</small>'
+  const [lo,hi]=[-ci[1],-ci[0]]
+  const max=Math.ceil(Math.max(Math.abs(lo),Math.abs(hi),Math.abs(d))/10)*10 || 10
+  const pos=v=>50+v*50/max
+  return `<div class="range"><i style="left:${pos(lo)}%;width:${pos(hi)-pos(lo)}%"></i><b class="${d<0?'a':'b'}" style="left:${pos(d)}%"></b></div>
+   <div class="row muted"><span>火车领先</span><span>0</span><span>旋律领先</span></div>
+   <p class="muted">95% 区间　${sign(lo)} 至 ${sign(hi)} 个百分点</p>`
+}
+function display(){
+  const v=views[scope],rows=getRows(),s=v.standard
+  const raw=100*(v.b.wins/v.b.n-v.a.wins/v.a.n)
+  const effect=s?100*(s.rates[1]-s.rates[0]):raw
+  const interval=s?s.interval:v.interval
+  const noOrder=interval&&interval[0]<=0&&interval[1]>=0
+  const side=(key,i)=>{
+    const p=v[key]
+    return `<div class="side ${key}"><h2>${names[key]} <small>${key==='a'?'Mr.Yo':'XuanLv'}</small></h2>
+      <div class="bignum">${pct(p.wins/p.n)}<small>原始胜率</small></div>
+      <span class="results">${p.n} 场 · ${p.wins} 胜 ${p.n-p.wins} 负</span>
+      <span class="muted">${s?'阵容折算 '+pct(s.rates[i]):'出场日等权 '+pct(p.sessions)}</span></div>`
+  }
+  const vs=rows.filter(head), allies=rows.filter(same)
+  $('#scopeNote').innerHTML=`<span>${notes[scope]}</span><span>${v.since||rows.at(-1).date.slice(0,10)} 至 ${v.until||rows[0].date.slice(0,10)} · ${rows.length} 场对局</span>`
+  $('#overview').innerHTML=`<div class="box"><div class="overview">${side('a',0)}
+    <div class="center">
+    <h2>${s?'阵容折算后的胜率差':'原始胜率差'} <small>旋律 − 火车</small></h2>
+    <div class="delta ${effect<0?'a':'b'}">${sign(effect)}<span>个百分点</span></div>
+    ${graph(effect,interval)}</div>${side('b',1)}</div>
+    <div class="tags"><button data-filter="vs">直接交手 <b>${vs.length} 场 ↗</b></button><span>火车 vs 旋律 <b>${vs.filter(r=>r.a).length} ∶ ${vs.filter(r=>r.b).length}</b></span>
+    <button data-filter="same">同队 <b>${allies.length} 场 ↗</b></button><span>同队战绩 <b>${allies.filter(r=>r.a).length} 胜 ${allies.filter(r=>!r.a).length} 负</b></span></div></div>
+    <p class="hero-note">${s?`两人的原始胜率相差 ${num(Math.abs(raw))} 个百分点。把两人遇到的强、中、弱三档阵容调成相同比例后，${noOrder?'区间跨过零，还不能确定谁更强。':(effect>0?'旋律':'火车')+'的折算胜率更高，仍需考虑地图与搭档差异。'}`:'至少一档阵容不足 5 场，本组只展示原始差值，不能把差距完全归因于个人水平。'}</p>`
+  $$('[data-scope]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.scope===scope))
+  $$('[data-filter]').forEach(b=>b.onclick=()=>jump(b.dataset.filter))
+  render()
+}
+function jump(selection,map=''){
+  filter=selection;level=map;tab='games';page=0;render()
+  $('#analysis').scrollIntoView({block:'start'})
+}
+function render(){
+  $$('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab))
+  const v=views[scope]
+  const detail=$('#detail')
+  if(tab==='maps'){
+    const stat=(m,k,i)=>mode==='all'?{n:m[k],wins:m[k+'w']}:m.split[i][mode]
+    const rows=v.maps.map(m=>{
+      const left=stat(m,'a',0),right=stat(m,'b',1)
+      return `<div class="maprow"><span>${esc(m.map)}<small>${m.vs?'交手 '+m.wins+' ∶ '+(m.vs-m.wins):'无交手'}</small></span>
+      <span class="a">${rate(left)}</span>
+      <div class="mirror" aria-hidden="true">${[left,right].map((x,i)=>`<span><i class="${keys[i]}" style="width:${x.n?100*x.wins/x.n:0}%"></i></span>`).join('')}</div>
+      <span class="b">${rate(right)}</span>
+      <button data-map="${esc(m.map)}" aria-label="查看${esc(m.map)}的全部入选局">逐局 ↗</button></div>`
+    }).join('')
+    detail.innerHTML=`<div class="subhead"><h2>各图胜率</h2><div class="switch">
+      ${[['all','全部入选局'],['separate','扣除同队'],['balanced','扣同队且均势']].map(([k,label])=>`<button data-mode="${k}" aria-pressed="${k===mode}">${label}</button>`).join('')}</div></div>
+      <p class="muted">均势指三名队友与四名对手的均分差不超过 50 分。交手次数和逐局入口保留该图全部入选记录。</p>
+      <div class="maprow maphead"><span>地图</span><span class="a">火车</span><span style="text-align:center">胜率 · 两侧各 0 至 100%</span><span class="b">旋律</span><span style="text-align:right">详情</span></div>${rows}`
+    $$('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;render()})
+    $$('[data-map]').forEach(b=>b.onclick=()=>jump('all',b.dataset.map))
+  } else if(tab==='strength'){
+    const weights=v.standard?.weights
+    detail.innerHTML=`<div class="subhead"><h2>谁的队友更占优？</h2><span class="muted">三名队友平均分 − 四名对手平均分</span></div>
+      <div class="blocks">${keys.map(k=>`<div class="${k}"><div class="row"><h3>${names[k]}</h3><strong>${sign(v[k].gap)}</strong></div>
+      <small>队友 ${num(v[k].teammate_elo)}　对手 ${num(v[k].opponent_elo)}</small>
+      <div class="bars">${v[k].bands.map(r=>`<span style="flex:${r.n}"></span>`).join('')}</div><small>由浅至深　弱势 / 均势 / 优势</small></div>`).join('')}</div>
+      <table><thead><tr><th>队友分差</th><th>火车</th><th>旋律</th><th>折算权重</th></tr></thead>
+      <tbody>${['低于 −50','−50 至 +50','高于 +50'].map((label,i)=>`<tr><td>${label}</td><td class="a">${rate(v.a.bands[i])}</td><td class="b">${rate(v.b.bands[i])}</td><td>${weights?pct(weights[i]):'—'}</td></tr>`).join('')}</tbody></table>
+      <p class="legend">${weights?'按双方合计的出场比例加权，火车折算胜率为 '+pct(v.standard.rates[0])+'，旋律为 '+pct(v.standard.rates[1])+'。':'某一档样本过少，暂不折算。'}按出场日等权，火车 ${v.a.days} 天胜率为 ${pct(v.a.sessions)}，旋律 ${v.b.days} 天为 ${pct(v.b.sessions)}。</p>`
+  } else if(tab==='partners'){
+    detail.innerHTML=`<div class="split">${keys.map(k=>`<section><h3 class="${k}">${names[k]}的常见搭档</h3>
+    <table><thead><tr><th>公开昵称</th><th>同队时</th><th>未同队时</th></tr></thead>
+    <tbody>${v[k].partners.map(p=>`<tr><td>${esc(p.name)}</td><td class="${k}">${rate(p)}</td><td>${rate({n:p.without_n,wins:p.without_wins})}</td></tr>`).join('')}</tbody></table></section>`).join('')}</div>
+    <p class="note">按共同出场次数取前五名。未同队包括该搭档在对方阵中或未出场。地图、对手和其他队友也会随之变化，两列差异不能直接归因于搭档。</p>`
+  } else renderGames()
+}
+function result(x){return x===null?'—':x?'<b class="win">胜</b>':'<b class="loss">负</b>'}
+function avg(team){return team.reduce((s,p)=>s+p[1],0)/team.length}
+function renderGames(){
+  const all=getRows()
+  const options=[['all','全部对局',()=>true],['vs','直接交手',head],['same','两人同队',same],['a','火车出场',r=>r.a!==null],['b','旋律出场',r=>r.b!==null]]
+  const test=options.find(v=>v[0]===filter)[2]
+  const rows=all.filter(r=>test(r)&&(!level||level===r.map)), pages=Math.ceil(rows.length/10)
+  $('#detail').innerHTML=`<div class="subhead"><h2>逐局战绩 <small>${rows.length} 场</small></h2><div class="actions">
+  <select aria-label="对局类型" id="filter">${options.map(([k,label])=>`<option value="${k}" ${k===filter?'selected':''}>${label}</option>`).join('')}</select>
+  <select id="level" aria-label="地图"><option value="">所有地图</option>${views[scope].maps.map(m=>`<option ${m.map===level?'selected':''}>${esc(m.map)}</option>`).join('')}</select></div></div>
+  <div class="games header"><span>北京时间</span><span>地图</span><span>全场均分</span><span>火车</span><span>旋律</span><span>阵容</span></div>
+  ${rows.slice(page*10,page*10+10).map(r=>`<button class="games" data-id="${r.id}"><span>${r.date.slice(0,10)}<small>${r.date.slice(11)}</small></span><span>${esc(r.map)}<small>#${r.id}</small></span><span>${num(avg(r.teams.flat()))}</span><span>${result(r.a)}</span><span>${result(r.b)}</span><span>查看 ↗</span></button>`).join('')||'<p class="note">该组合暂无记录，可更换地图或对局类型。</p>'}
+  ${pages>1?`<div class="page"><button id="prev" ${page===0?'disabled':''}>上一页</button>${page+1} / ${pages}<button id="next" ${page+1===pages?'disabled':''}>下一页</button></div>`:''}
+  <p class="note">“—”表示未出场或未达到当前筛选条件。</p>`
+  $('#filter').onchange=e=>{filter=e.target.value;page=0;renderGames()}
+  $('#level').onchange=e=>{level=e.target.value;page=0;renderGames()}
+  if(pages>1){$('#prev').onclick=()=>{page--;renderGames()};$('#next').onclick=()=>{page++;renderGames()}}
+  $$('[data-id]').forEach(b=>b.onclick=()=>openGame(b.dataset.id))
+}
+function openGame(id){
+  const g=games[id],modal=$('#game')
+  modal.innerHTML=`<div class="row"><h2>${esc(g.map)} <small>#${id}</small></h2><button class="close" aria-label="关闭">×</button></div>
+  <p class="muted">${g.date} 北京时间　·　赛前均分 ${num(avg(g.teams.flat()))}</p>
+  <div class="split">${g.teams.map((team,i)=>`<section>
+  <div class="row"><h3>第${i?'二':'一'}队　${result(g.won===i)}</h3><span>均分 ${num(avg(team))}</span></div>
+  <table><thead><tr><th>玩家</th><th>文明</th><th>赛前团排分</th></tr></thead>
+  <tbody>${team.map(([civ,elo,who],j)=>`<tr class="${who?'feature':''}"><td class="${who}">${who?names[who]:'玩家 '+(j+1)}</td><td>${esc(civ)}</td><td>${elo}</td></tr>`).join('')}</tbody></table></section>`).join('')}</div>
+  <p class="muted">其余玩家按队内顺序编号，不代表出生位置。</p>
+  <a class="link" href="https://www.aoe2insights.com/match/${id}/" target="_blank" rel="noopener noreferrer">在 AoE2 Insights 核对这场比赛 ↗</a>`
+  $('.close').onclick=()=>modal.close()
+  modal.showModal()
+}
+function reset(){mode='all';filter='all';page=0;level=''}
+$$('[data-scope]').forEach(b=>b.onclick=()=>{scope=b.dataset.scope;reset();display()})
+$$('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;reset();render()})
+display()
+</script>
+</html>

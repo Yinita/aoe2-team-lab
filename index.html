@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="帝国时代 II 职业团战逐图战绩、历史排名与选手对比。回到任意一天，查看当时的名次、阵容与证据。">
+<title>职业团战世界排名 · AoE II</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="pro.css">
+<script defer src="games.js"></script><script defer src="rating.js"></script><script defer src="pro.js"></script>
+</head>
+<body>
+<header><div class="wrap top"><a class="brand" href="index.html"><b>II</b> 职业团战榜</a><nav><a href="duel.html">火车 <span>vs</span> 旋律 ↗</a><a href="kk.html">KK <span>vs</span> TheZero ↗</a></nav></div></header>
+<main class="wrap">
+<div class="intro"><div><div class="tag">AGE OF EMPIRES II　/　TEAM GAMES</div><h1>职业团战世界排名</h1><p>按实际出场阵容逐图估计 · 独立样本榜 <a href="#method">怎么算 ↘</a></p></div><div class="date"><label for="date">截至北京时间当日结束</label><div><button id="prev" aria-label="前一天">‹</button><input type="date" id="date"><button id="next" aria-label="后一天">›</button><button id="now">最新</button></div></div></div>
+<section class="settings box">
+ <div class="params">
+ <label>赛事范围<select id="scope"><option value="pro">正赛 ＋ 资格赛</option><option value="main">只看正赛</option><option value="all">加上职业表演赛</option><option value="d1">只看 The League 一级</option></select></label>
+ <label>赛制<select id="size"><option value="0">全部团战</option><option value="2">2v2</option><option value="3">3v3</option><option value="4">4v4</option></select></label>
+ <label>回看窗口<select id="days"><option>730</option><option>365</option><option>180</option><option>90</option><option>30</option></select></label>
+ <label>权重半衰期<select id="half"><option>180</option><option>90</option><option>60</option><option>30</option><option>365</option><option value="0">不衰减</option></select></label>
+ <button id="reset">恢复默认</button>
+ </div>
+ <input type="range" aria-label="回溯排名日期" id="seek" min="0" step="1">
+ <div class="dates"><span>2024.12.29</span><span id="window"></span><span>2026.12.29</span></div>
+</section>
+<div class="sub"><h2>重点选手</h2><span id="summary" aria-live="polite"></span></div>
+<section id="stars"></section>
+<section class="box graph">
+ <div class="row"><h2>历史走势</h2><div class="buttons"><button id="rankBy" aria-pressed="true">名次</button><button id="scoreBy" aria-pressed="false">实力分</button></div></div>
+ <div id="legend"></div><div class="canvas" id="curve"></div>
+ <div class="row note"><span id="hint">每个历史点都按当时的窗口重算。点选图中日期可回看当天排名。</span><button id="showAll">显示全部曲线</button></div>
+</section>
+<section id="board" class="box">
+ <div class="row"><h2>世界榜 <small id="total"></small></h2><input id="query" type="search" aria-label="搜索选手" placeholder="搜索选手或中文别名"></div>
+ <div class="row exp"><span>点击选手可查看逐局对手、地图和最近搭档</span><button id="csv">导出本期 CSV ↓</button></div>
+ <div class="scroll"><table><thead><tr><th>名次</th><th>选手</th><th>实力分</th><th>80% 名次区间</th><th>胜 / 总局</th><th>胜率</th><th>加权局数</th><th>最近入样</th></tr></thead><tbody id="rows"></tbody></table></div>
+ <button id="more"></button>
+ <p class="note" id="reason"></p>
+</section>
+<section class="box sources">
+ <details id="scopeInfo"><summary>本期赛事与收录情况</summary><div id="events"></div></details>
+ <details id="method"><summary>计算方法与局限</summary>
+ <h3>每张图只算一次</h3>
+ <p>只统计经赛程和参赛阵容核查的 2v2、3v3、4v4。默认计算正赛与资格赛。表演赛单独开关。剔除单挑、天梯、日常房间和可辨识的重开。不同账号只有明确关联到同一选手时才归并。比赛 ID、战报均可从选手详情打开。</p>
+ <h3>时间窗口与衰减</h3>
+ <p>使用所选北京时间日期结束前的比赛，最早从 2024-12-29 起收录。权重为 2 的「负经过天数 ÷ 半衰期」次方，再乘赛事系数。正赛 1，资格赛 0.75，表演赛 0.45。仅有比赛日期的战报从赛事日期之后第二个 UTC 零点起纳入。早期窗口覆盖不满两年，空白表示没有足够数据。</p>
+ <h3>个人与整套阵容</h3>
+ <p>逐张地图拟合带正则化的团队 Bradley–Terry 模型。每一方的强度是各选手参数之和，加上这套阵容的共同项。双方强度差经逻辑函数变成胜率。个人与阵容的零均值高斯先验标准差分别取 0.65 和 0.45。实力分为 1500 加上个人参数乘以 400 / ln(10)，与游戏天梯分分开。按未四舍五入的估计排序。</p>
+ <p>入榜要求至少 10 局、3 组系列赛、加权局数至少 3，并打过正赛。相同出场记录无法区分，显示并列名次。区间来自固定先验下的联合后验正态近似，抽样 500 次，列出第 10 至 90 百分位。搭档固定、赛制不同、各赛区对战少，都会影响个人排名。接近的点估计不代表能分出高下。</p>
+ <h3>覆盖与来源</h3>
+ <p id="coverage"></p>
+ <p>战绩取自 <a href="https://www.aoe2companion.com/more/api">AoE II Companion</a>，对照 <a href="https://www.ageofempires.com/events/the-league/">赛事官方信息</a>、<a href="https://www.openbrackets.org/games/aoe2/tournaments/the-league-2026">参赛名单</a>、<a href="https://liquipedia.net/ageofempires/The_League">Liquipedia</a> 和比赛周报。2026-08-21 的 Menindee 胜方依据<a href="https://buttondown.com/aoe2newsletter/archive/aoe2-weekly-recap-august-30-2026/">逐图周报</a>补录。</p>
+ <p>这是历史数据快照，未覆盖全部职业比赛。部分系列只收录可核实的图。2026-09-13 二级联赛 Amigos 对 DarkSidE L 缺一图，亚洲双人邀请赛也有缺局。未把缺局记作失利。未校正文明、边家与口袋分工。本榜由社区数据独立估计，未经官方认证。</p>
+ </details>
+</section>
+<footer>AoE II · Team Lab　/　数据快照 2026.12.29 <a href="https://github.com/Yinita/aoe2-team-lab">GitHub ↗</a></footer>
+</main>
+<dialog id="detail"><div class="row sticky"><h2 id="who"></h2><button id="close" aria-label="关闭">×</button></div><div id="bio"></div></dialog>
+</body></html>

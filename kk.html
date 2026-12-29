@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="帝国时代 II 决定版 4v4 团战数据。对比 CNZS_KK 与 TheZero 在不同地图、同场对战、共同出场月份及各类房间中的表现。">
+<title>CNZS_KK 与 TheZero · 多人局实力对比</title>
+<style>
+
+:root{--green:#00695d;--dark:#123e39;--warm:#b54b22;--ink:#172e2b;--faint:#63716b;--line:#d9dfd7;--paper:#faf8f2;--soft:#efefe7;--serif:Georgia,"Noto Serif SC","Noto Serif CJK SC","Songti SC",serif}
+*{box-sizing:border-box}
+body,h1,h2,h3,p{margin:0}
+body{background:var(--paper);color:var(--ink);font:14px/1.6 system-ui,"Noto Sans CJK SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+button,select{color:inherit;font:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #e4be64;outline-offset:2px}
+button:not(:disabled):hover,a:hover{opacity:.74}
+a{text-decoration:none;color:var(--green)}
+header{background:var(--dark);color:white}
+.wrap{width:min(1080px,92%);margin:auto}
+.head,nav,.row,.subhead,.switch,.actions,.tags,.page,footer,.players{display:flex;align-items:center}
+.head,.row,.subhead,footer,.players{justify-content:space-between}
+.head{height:59px}
+.logo{font:700 17px var(--serif);display:flex;align-items:center;gap:10px;letter-spacing:.045em}
+.logo span{color:#e3bf83;font:700 16px Georgia;border:1px solid;padding:4px 6px}
+header a{color:#faf6ea}
+header a:last-child{font-size:13px}
+h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.35}
+h1{font-size:clamp(28px,4vw,40px);letter-spacing:.015em}
+h1 em{font:italic .69em Georgia;color:#949087;margin:0 .17em}
+h1 small{font-size:17px;font-weight:400;color:var(--faint);letter-spacing:0}
+h2{font-size:21px}
+h3{font-size:17px}
+.title{padding:31px 0 15px;display:flex;justify-content:space-between;align-items:end;gap:15px;flex-wrap:wrap}
+.kicker{font:700 11px/1.5 system-ui;letter-spacing:.15em;color:var(--green);margin-bottom:7px}
+.switch{border:1px solid var(--line);background:#f3f2e9;padding:3px;border-radius:8px;gap:3px}
+.switch button{font-weight:550;font-size:13px;padding:7px 13px;border-radius:5px;color:#44544e;white-space:nowrap}
+.switch button[aria-pressed=true]{background:var(--dark);color:white}
+.muted,small,.note,.dates{font-size:12px;color:var(--faint);font-weight:400}
+.dates{margin-bottom:16px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:5px;font-size:13px}
+.box{border:1px solid var(--line);border-radius:12px;background:#fffefa;overflow:hidden}
+.overview{display:grid;grid-template-columns:1fr 2fr 1fr}
+.side{padding:24px 26px;display:flex;flex-direction:column;justify-content:center;gap:5px;background:linear-gradient(130deg,#e8f2ec,#f2f6ef);color:var(--green);border-top:3px solid currentColor}
+.side.b{background:linear-gradient(225deg,#f9e9dc,#fcf5eb);text-align:right}
+.a{color:var(--green)}.b{color:var(--warm)}
+.bignum{font:700 clamp(33px,4.4vw,52px)/1.13 Georgia;letter-spacing:-.04em}
+.bignum small{display:block;color:var(--ink);line-height:2.2;font-family:system-ui;letter-spacing:normal}
+.results{font-size:14px;font-weight:600}
+.side h2 small{color:inherit;font:italic 15px Georgia}
+.center{padding:23px 28px;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:6px}
+.center h2{font-size:19px}
+.delta{font:700 28px Georgia}
+.delta span{font:500 13px system-ui;margin-left:5px}
+.range{margin:8px 7px 5px;position:relative;height:2px;background:#d9ded6}
+.range:before{position:absolute;content:"";left:50%;top:-8px;height:18px;width:1px;background:#7a867f}
+.range i{position:absolute;height:6px;border-radius:4px;background:#99b2a9;top:-2px}
+.range b{position:absolute;border-radius:50%;background:currentColor;top:-6px;margin-left:-7px;width:14px;height:14px;box-shadow:0 0 0 2px white}
+.center .note{font-size:12px}
+.tags{border-top:1px solid var(--line);padding:14px 22px;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px}
+.tags b{margin-left:6px}
+.tags button{color:var(--green);font-weight:600}
+.panel{margin-top:21px}
+nav{border-bottom:1px solid var(--line);gap:32px;padding:0 24px}
+nav button{font-weight:600;color:var(--faint);padding:15px 0 12px;border-bottom:3px solid transparent}
+nav [aria-pressed=true]{color:var(--green);border-color:currentColor}
+.content{padding:21px 24px}
+.row,.subhead{gap:12px;flex-wrap:wrap}
+.subhead{margin-bottom:15px}
+.subhead p{margin-top:4px}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
+.split h3{margin-bottom:10px}
+table{border-collapse:collapse;width:100%;text-align:right;font-size:13px;line-height:1.5}
+th,td{padding:10px;border-bottom:1px solid #e7e9e2}
+th{background:#f2f3ec;font-size:12px;font-weight:500;color:#5c665e}
+td:first-child,th:first-child{text-align:left}
+td{overflow-wrap:anywhere}
+td small{font-size:12px;display:block}
+tfoot{font-weight:700}
+.note{margin-top:12px;line-height:1.8}
+.legend{font-size:13px;padding:13px 15px;margin-top:15px;background:#edf4ee;color:#355752;border-radius:6px}
+.hero-note{margin:13px 1px 0;line-height:1.8;color:#485853;font-size:13px}
+.bars{display:flex;gap:3px;height:12px;margin:11px 0}
+.bars span{background:currentColor;border-radius:2px}
+.bars span:first-child{opacity:.42}
+.bars span:nth-child(2){opacity:.68}
+.blocks{display:grid;grid-template-columns:1fr 1fr;gap:24px;background:#f8f7f1;padding:18px;margin-bottom:20px;border-radius:7px}
+.blocks small{display:block}
+.blocks strong{font:700 23px Georgia}
+.blocks .row{gap:0}
+.maprow{display:grid;grid-template-columns:1.4fr 1fr 3fr 1fr .88fr;align-items:center;gap:14px;padding:10px 3px;border-bottom:1px solid var(--line)}
+.maprow>span{min-width:0;overflow-wrap:anywhere}
+.maprow b{font-size:15px}
+.maprow small{display:block}
+.maprow .a{text-align:right}
+.maprow button,.link{font-size:13px;color:var(--green);font-weight:550}
+.maprow button{text-align:right}
+.maphead{color:var(--faint);font-size:12px}
+.mirror{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.mirror span{background:var(--soft);height:8px;display:flex;border-radius:2px;overflow:hidden}
+.mirror span:first-child{justify-content:flex-end}
+.mirror i{background:currentColor;height:100%}
+select,.page button{border:1px solid var(--line);border-radius:6px;background:#fffefb;padding:6px 10px;font-size:13px}
+.actions,.page{gap:8px;flex-wrap:wrap}
+.actions select{max-width:165px}
+.page{justify-content:center;margin-top:14px;font-size:13px;gap:15px}
+.page button:disabled{color:#97a198;cursor:default}
+.games{width:100%;display:grid;text-align:left;grid-template-columns:1.48fr 1.25fr .84fr .78fr .72fr .55fr;padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px;gap:8px;align-items:center}
+.games>span{min-width:0;overflow-wrap:anywhere}
+.games>span:last-child{text-align:right;color:var(--green)}
+.games small{display:block}
+.games.header{background:var(--soft);font-size:12px;color:var(--faint)}
+button.games:hover{background:#ebf4ee;opacity:1}
+.win{color:var(--green);font-weight:700}
+.loss{color:#994526}
+dialog{border:0;border-radius:13px;background:#fffefa;margin:auto;padding:24px;color:inherit;width:min(800px,94%);max-height:90dvh}
+dialog::backdrop{background:#1029229c}
+dialog .split{gap:15px;margin:16px 0}
+dialog .row{margin-bottom:6px}
+dialog td,dialog th{padding:8px}
+dialog tr.feature td{font-weight:700;background:#f6f3e8}
+.close{font-size:24px;line-height:1;padding:4px 7px}
+details{margin-top:17px;border-bottom:1px solid var(--line);padding:8px 0 18px;color:#4e5d54;font-size:13px}
+summary{cursor:pointer;display:list-item;font-size:14px;color:var(--ink);font-weight:600}
+details p{max-width:920px;margin:10px 0}
+footer{padding:22px 0 32px;font-size:12px;color:var(--faint)}
+@media(max-width:860px){.side{padding:16px}.center{padding:19px}.title{align-items:start;flex-direction:column}.split{gap:20px}.maprow{gap:10px}.tags{justify-content:start;gap:12px 23px}}
+@media(max-width:680px){
+ .wrap{width:94%}.head{height:52px}.logo{font-size:15px}.title{padding:20px 0 11px;gap:13px}h1 small{font-size:14px}.switch{width:100%}.switch button{flex:1;padding:6px 3px;font-size:12px}.dates{font-size:12px;display:block}.dates span{display:block}
+ .overview{grid-template-columns:1fr 1fr}.center{grid-row:2;grid-column:1/-1;padding:15px 16px}.side{gap:1px;padding:13px 12px}.side h2{font-size:18px}.side h2 small{font-size:13px}.side .muted{font-size:11px}.center .delta{font-size:24px}.center h2{font-size:17px}.results{font-size:12px}.tags{padding:11px 14px;display:grid;grid-template-columns:1fr 1fr;font-size:12px;gap:6px}.tags button{text-align:left}.hero-note{font-size:12px}
+ .panel{margin-top:14px}.content{padding:15px 12px}.split{grid-template-columns:1fr}nav{padding:0 12px;gap:0;justify-content:space-between}nav button{font-size:13px;padding:13px 0 11px}.subhead{gap:10px}.subhead p{font-size:12px}.blocks{gap:14px;padding:12px}.blocks .row{display:block}.blocks strong{font-size:20px}.blocks small{font-size:11px}
+ th,td{padding:8px 5px;font-size:12px}td small{font-size:11px}.maprow{grid-template-columns:1.2fr 1fr 1fr .64fr;gap:5px;font-size:12px}.maprow .mirror{grid-column:1/-1;grid-row:2}.maprow .b,.maprow .a{text-align:center}.maprow button{font-size:12px}.maprow b{font-size:13px}.maprow small{font-size:11px}.maphead>span:nth-child(3){display:none}
+ .games{font-size:12px;grid-template-columns:1.2fr 1.2fr .64fr .57fr .57fr;gap:3px;padding:10px 1px}.games>span:nth-child(3){display:none}.games small{font-size:10px}.games.header{font-size:11px}.actions{width:100%}.actions select{width:48%;padding:6px}.page{gap:10px}dialog{padding:16px}dialog h2{font-size:18px}dialog .split{gap:10px}
+}
+@media(max-width:370px){.side h2 small{display:block;line-height:20px}.side{min-width:0}.switch button{font-size:11px}.head a{font-size:12px}.tags{gap:5px}nav button{font-size:12px}.bignum{font-size:29px}.content{padding-inline:10px}}
+
+@media(max-width:680px){#scope{display:grid;grid-template-columns:repeat(6,1fr)}#scope button{grid-column:span 2}#scope button:nth-child(-n+2){grid-column:span 3}}
+#scope button:disabled{opacity:.5;cursor:default}
+#overview .range{transform:scaleX(-1)}
+#overview .range i{background:#a2aea5}
+#overview .range b{margin-left:-7px}
+#overview .tags button{color:var(--ink);font-weight:400}
+#overview .tags button b{color:var(--green)}
+#overview .tags button:hover{text-decoration:underline}
+.head>a:last-child{color:#f4dab0}
+.games{color:inherit;grid-template-columns:1.3fr 1.35fr .8fr .7fr .7fr .9fr}
+a.games:hover{background:#edf4ee;opacity:1}
+.maprow{grid-template-columns:1.5fr 1fr 2.2fr 1fr 1.56fr}
+.maprow button:first-child{text-align:left;overflow-wrap:anywhere}
+.maprow>span:last-child{text-align:right}
+.maprow .compare{font:700 17px Georgia}
+.split .box{padding:19px;border-radius:7px}
+.record{display:flex;gap:5px;margin:14px 0;height:14px}
+.record span{border-radius:2px;background:currentColor;flex:1}
+.record .lost{background:#c8cfc6}
+.record .missing{background:var(--soft)}
+.score{font:700 32px Georgia}
+.score i{font-weight:400;font-style:normal;color:#aab0a6;margin:0 8px}
+#detail .hero-note{margin:0 0 15px}
+.content .switch{width:auto}
+select{max-width:100%}
+#detail .page{flex-wrap:nowrap}
+#detail .page button{white-space:nowrap}
+#detail .page span{text-align:center}
+#detail .navlink{color:var(--green);font-size:13px;font-weight:600}
+@media(max-width:680px){
+ .games{grid-template-columns:1.05fr 1fr .62fr .62fr .9fr;line-height:1.6}
+ .maprow{grid-template-columns:1fr 1fr 1fr 1.35fr}
+ .maprow>span:last-child small{font-size:10px}
+ .maprow .compare{font-size:15px}
+ .maprow .mirror{height:9px}
+ .maprow button:first-child{font-size:12px}
+ .split .box{padding:14px}
+ .actions select{width:31.5%;min-width:0;flex:1}
+ .actions select:first-child{flex:1.25}
+ .side .muted{font-size:10px}
+ .side h2{font-size:17px}
+ .side{padding-inline:10px}
+ .title h1{font-size:clamp(24px,6.8vw,32px)}
+}
+</style>
+<header><div class="wrap head"><a href="index.html" class="logo"><span>II</span>职业团战榜</a><a href="duel.html">火车与旋律 ↗</a></div></header>
+<main class="wrap">
+  <section class="title">
+    <div><p class="kicker">AOE II DE　 /　4V4 多人局实力对比</p><h1>CNZS_KK <em>vs.</em> TheZero</h1></div>
+    <div class="switch" id="scope" aria-label="切换对局范围"></div>
+  </section>
+  <div id="dates" class="dates"></div>
+  <div id="overview" aria-live="polite"></div>
+  <section class="box panel" id="analysis">
+    <nav aria-label="分析维度"><button data-tab="maps">分图表现</button><button data-tab="joint">同场战绩</button><button data-tab="months">同期比较</button><button data-tab="games">逐局战绩</button></nav>
+    <div id="detail" class="content"></div>
+  </section>
+  <details><summary>胜率差怎么估算？数据来自哪里？</summary>
+    <p>只比较 CNZS_KK（4241917）与 TheZero（9766616）。收录有明确胜负、阵容完整且实际时长至少 10 分钟的 4v4，部分时长按常速估算。按比赛编号去重，重复来源的阵容或胜负有冲突时剔除。记录覆盖范围有限，各人出场日期、地图、搭档分布会有差异。</p>
+    <p>6666 群局单列，其余非排位放在“其他房间”。“全部团排”含各分段的团队随机地图排位，“八人 1800+”只保留八人赛前团排分齐全且每人至少 1800 的子集。“队友 1800+”要求全场均分和本人的三位队友各至少 1800，按个人筛选，只有双方都入选才计为同场。不同范围可能有重叠，请勿把场数相加。分数门槛不能判断组队动机。</p>
+    <p>模型根据双方的玩家、文明、地图适应性与同队搭档组合估计胜负，使用带正则化的逻辑回归。假设 TheZero 所在队伍原有 50% 胜率，固定其余七人及文明，换成 CNZS_KK，去掉特定搭档加成。估计胜率变化为正时偏向 CNZS_KK，为负时偏向 TheZero。仅按战绩建模，无法单独识别位置、战术与临场发挥的影响。</p>
+    <p>两人各至少 30 场，扣除同队后各至少 10 场，有共同出场月份，且至少有 3 位共同对手或 3 场直接交手，才显示换人估计。单图还要求该图扣除同队后各至少 10 场。未识别或合并的地图只显示战绩。区间来自模型参数的联合正态近似，未包含样本选择偏差。多图探索没有做多重比较校正。</p>
+    <p id="test"></p>
+    <p>公开比赛记录来自 <a href="https://www.aoe2insights.com/" target="_blank" rel="noopener noreferrer">AoE2 Insights ↗</a> 与 <a href="https://www.aoe2companion.com/" target="_blank" rel="noopener noreferrer">AoE II Companion ↗</a>。时间均为北京时间。逐局列表可按比赛编号打开公开战绩，部分旧局的详情可能已不可用。</p>
+  </details>
+  <footer><a href="index.html">← 职业团战榜</a><a href="duel.html">火车与旋律 · 高分团排对比 ↗</a></footer>
+</main>
+<script src="kk.js"></script>
+<script>
+'use strict'
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)]
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])
+const {views,scopes}=window.KK
+const requested=new URLSearchParams(location.search).get('pool')
+const sign=x=>(x>0?'+':'')+x.toFixed(1).replace('-','−')
+const pct=x=>(x*100).toFixed(1)+'%'
+const counts=(rows,who)=>{const played=rows.filter(r=>r[who]!==null)
+  const wins=played.filter(r=>r[who]).length,n=played.length
+  return {n,wins,rate:n?wins/n:0,first:played.at(-1)?.[1].slice(0,10),last:played[0]?.[1].slice(0,10)}}
+const record=s=>s.n?`<b>${pct(s.rate)}</b><small>${s.wins} 胜 / ${s.n} 场</small>`:'—'
+const same=r=>r[3]!==null&&r[3]===r[4]
+const vs=r=>r[3]!==null&&r[4]!==null&&r[3]!==r[4]
+const month=r=>r[1].slice(0,7)
+const unique=(rows,by)=>[...new Set(rows.map(by))]
+const both=r=>vs(r)||same(r)
+const checks={all:()=>true,apart:r=>!same(r),joint:both,vs,same,a:r=>r[3]!==null,b:r=>r[4]!==null}
+const types={all:'全部对局',apart:'扣除同队',joint:'同场对局',vs:'直接交手',same:'同队合作',a:'CNZS_KK 参赛',b:'TheZero 参赛'}
+const descriptions={lobby:'非排位 4v4，已排除 6666 群局',6666:'仅收录 6666 群局',mates:'全场均分和本人三位队友均至少 1800，按个人筛选',elite:'八人赛前团排分均至少 1800',ranked:'含所有分段的 4v4 团排'}
+let scope=Object.hasOwn(views,requested)?requested:window.KK.default
+let tab='maps',apart=false,filter='all',level='',period='',page=0
+let v,rows,opposed,together,months,levels
+function side(s,color,name){
+  return `<div class="side ${color}"><h2>${name}</h2><div class="bignum">${pct(s.rate)}<small>${s.wins} 胜 · ${s.n-s.wins} 负 · 共 ${s.n} 场</small></div><p class="muted">${s.first}${s.first!==s.last?' 至 '+s.last:''}</p></div>`
+}
+function result(a,b){
+  const e=v.estimate
+  if(!e){
+    const why=scope==='mates'?'队友门槛按个人筛选，只展示战绩':Math.min(a.n,b.n)<30?'至少一人不足 30 场':Math.min(a.n,b.n)-together.length<10?'扣除同队后记录不足':!months.length?'双方没有共同出场月份':'共同对手及交手次数不足'
+    return `<div class="center"><h2>样本不足，暂不判断强弱</h2><p class="note">${why}。可查看下方分图和逐局战绩。</p></div>`
+  }
+  const limit=Math.max(Math.abs(e.lo),Math.abs(e.hi),10)*1.16
+  const pos=x=>50+50*x/limit
+  const label=e.lo<=0&&e.hi>=0?'区间跨零，暂时难分高下':`当前样本偏向 ${e.delta>0?'CNZS_KK':'TheZero'}`
+  return `<div class="center"><h2>${label}</h2><div class="delta ${e.delta>0?'a':'b'}">${sign(e.delta)}<span>个百分点</span></div>
+    <div class="range" aria-hidden="true"><i style="left:${pos(e.lo)}%;width:${pos(e.hi)-pos(e.lo)}%"></i><b class="${e.delta>0?'a':'b'}" style="left:${pos(e.delta)}%"></b></div>
+    <span class="muted">换人估计 · 95% 区间　${sign(e.lo)} 至 ${sign(e.hi)}</span></div>`
+}
+function display(){
+  v=views[scope];rows=v.games;opposed=rows.filter(vs);together=rows.filter(same)
+  levels=unique(rows,r=>r[2])
+  months=unique(rows,month).filter(m=>[3,4].every(i=>rows.some(r=>month(r)===m&&r[i]!==null)))
+  const a=counts(rows,3),b=counts(rows,4)
+  $('#scope').innerHTML=Object.entries(scopes).map(([k,name])=>`<button data-scope="${k}" aria-pressed="${scope===k}" ${views[k]?'':'disabled title="暂无双方战绩"'}>${name}</button>`).join('')
+  $('#dates').innerHTML=`<span>${descriptions[scope]}　·　${rows.length} 场独立对局</span><span>${rows.at(-1)[1].slice(0,10)} 至 ${rows[0][1].slice(0,10)}　北京时间</span>`
+  $('#overview').innerHTML=`<section class="box"><div class="overview">${side(a,'a','CNZS_KK')}${result(a,b)}${side(b,'b','TheZero')}</div>
+    <div class="tags"><button data-tab="joint">直接交手<b>${opposed.length} 场 ↗</b></button><button data-tab="joint">同队合作<b>${together.length} 场 ↗</b></button><span>共同对手<b>${v.shared} 人</b></span><button data-tab="months">共同活跃<b>${months.length} 个月 ↗</b></button></div></section>
+    <p class="hero-note">${v.estimate?'假设 TheZero 所在队伍胜率为 50%，把他换成 CNZS_KK，其余七人和文明不变。正值偏向 CNZS_KK，负值偏向 TheZero。':'两侧显示所选范围内的实际胜率。出场日期、地图和队友可能不同，不能直接用胜率差判断个人实力。'}</p>`
+  $('#test').textContent=!v.test?'队友 1800+ 按个人筛选，仅展示战绩。其他范围各自独立训练模型。':`“${scopes[scope]}”的模型使用该范围内全部 ${v.n.toLocaleString('zh-CN')} 场比赛。在时间靠后的 ${v.test.toLocaleString('zh-CN')} 场上做留出检验，仅用此前已结束的比赛训练。预测胜方的准确率为 ${pct(v.accuracy)}，按全队历史胜率之和预测为 ${pct(v.baseline)}。此结果反映整个样本的预测效果。`
+  render()
+}
+function buckets(groups,by,source=rows){
+  return groups.map(key=>{
+    const games=source.filter(r=>by(r)===key)
+    return {key,a:counts(games,3),b:counts(games,4)}
+  })
+}
+const mirror=({a,b})=>`<span class="mirror" aria-hidden="true"><span class="a"><i style="width:${a.rate*100}%"></i></span><span class="b"><i style="width:${b.rate*100}%"></i></span></span>`
+const head=(label,last)=>`<div class="maprow maphead"><span>${label}</span><span class="a">CNZS_KK</span><span></span><span class="b">TheZero</span><span>${last}</span></div>`
+function row(item,kind,extra,group='all'){
+  return `<div class="maprow"><button data-filter="${group}" data-${kind}="${esc(item.key)}">${esc(item.key)} ↗</button>
+    <span class="a">${record(item.a)}</span>${mirror(item)}<span class="b">${record(item.b)}</span><span>${extra}</span></div>`
+}
+function maps(){
+  const data=buckets(levels,r=>r[2],apart?rows.filter(checks.apart):rows)
+    .filter(x=>x.a.n+x.b.n).sort((x,y)=>Math.min(y.a.n,y.b.n)-Math.min(x.a.n,x.b.n)||y.a.n+y.b.n-x.a.n-x.b.n)
+  return `<div class="subhead"><div><h2>分图胜率与换人估计</h2><p class="muted">优先列出双方都常打的地图。点击图名可核对战绩。</p></div>
+    <div class="switch"><button data-apart="0" aria-pressed="${!apart}">全部战绩</button><button data-apart="1" aria-pressed="${apart}">扣除同队</button></div></div>
+    ${head('地图','换人差值')}
+    ${data.map(item=>{
+      const e=v.maps[item.key]
+      const extra=e?`<b class="compare ${e.delta>0?'a':'b'}">${sign(e.delta)}</b><small>${sign(e.lo)} 至 ${sign(e.hi)}</small>`:'<small>—</small>'
+      return row(item,'map',extra,apart?'apart':'all')
+    }).join('')}
+    <p class="note">左右横条表示实际胜率。最后一列为 CNZS_KK 换下 TheZero 后的胜率变化及 95% 区间，单位为百分点。样本不足时留空。“扣除同队”只改变原始战绩，模型使用原范围内的全部比赛。</p>`
+}
+function joint(){
+  function card(isVs){
+    const games=isVs?opposed:together,s=counts(games,3)
+    const past=[...games].reverse()
+    return `<div class="box"><div class="row"><h3>${isVs?'直接交手':'同队合作'}</h3><span class="muted">${s.n} 场</span></div>
+      ${s.n?`<div class="score"><span class="a">${s.wins}</span><i>∶</i><span class="${isVs?'b':''}">${s.n-s.wins}</span></div>
+      <div class="record" aria-hidden="true">${past.map(r=>`<span class="${r[3]?'a':isVs?'b':'lost'}"></span>`).join('')}</div>
+      <div class="row"><small>${isVs?'CNZS_KK 胜 / TheZero 胜':'共同获胜 / 共同失利'}</small><button class="navlink" data-filter="${isVs?'vs':'same'}">查看这 ${s.n} 场 ↗</button></div>`:'<p class="muted">所选范围内暂无记录</p>'}</div>`
+  }
+  const common=rows.filter(both)
+  return `<div class="subhead"><h2>两人同场的 ${common.length} 场比赛</h2></div><div class="split">${card(true)}${card(false)}</div>
+    <p class="hero-note">每段代表一场，按时间从左到右排列。绿色表示 CNZS_KK 获胜，橙色表示 TheZero 在交手中获胜，灰色表示同队失利。少量交手容易受队友与地图影响。</p>
+    ${common.length?`<table><thead><tr><th>地图</th><th>交手时 KK 战绩</th><th>同队战绩</th></tr></thead><tbody>${unique(common,r=>r[2]).map(m=>{
+      const matches=common.filter(r=>r[2]===m)
+      const wl=s=>s.n?`${s.wins} 胜 ${s.n-s.wins} 负`:'—'
+      return `<tr><td><button class="navlink" data-filter="joint" data-map="${esc(m)}">${esc(m)} ↗</button></td><td>${wl(counts(matches.filter(vs),3))}</td><td>${wl(counts(matches.filter(same),3))}</td></tr>`
+    }).join('')}</tbody></table>`:''}`
+}
+function timeline(){
+  const prefix=`<div class="subhead"><div><h2>共同出场的 ${months.length} 个月</h2><p class="muted">只看双方都打过的自然月。每个月权重相同，减少集中出场的影响。</p></div></div>`
+  if(!months.length)return prefix+'<p class="legend">两人的出场月份没有重合，暂时无法比较同期战绩。</p>'
+  const data=buckets(months,month)
+  const averages=['a','b'].map(k=>data.reduce((s,x)=>s+x[k].rate,0)/data.length)
+  const delta=(a,b)=>`<b class="compare ${a>b?'a':'b'}">${sign((a-b)*100)}</b>`
+  return prefix+`<div class="blocks">${averages.map((n,i)=>`<div class="${i?'b':'a'}"><small>${i?'TheZero':'CNZS_KK'} · 月均胜率</small><strong>${pct(n)}</strong></div>`).join('')}</div>
+    ${head('月份','胜率差')}
+    ${data.map(x=>row(x,'month',delta(x.a.rate,x.b.rate))).join('')}
+    <p class="note">胜率差为当月 CNZS_KK 减 TheZero，单位为百分点。月均数字包含小样本月份，没有对阵容或地图做校正。点击月份可查看对局。</p>`
+}
+const mark=x=>x===null?'—':x?'<b class="win">胜</b>':'<b class="loss">负</b>'
+function games(){
+  const selected=rows.filter(r=>checks[filter](r)&&(!level||r[2]===level)&&(!period||month(r)===period))
+  const count=12,total=Math.max(1,Math.ceil(selected.length/count))
+  page=Math.max(0,Math.min(total-1,page))
+  const options=(obj,active)=>Object.entries(obj).map(([k,t])=>`<option value="${esc(k)}" ${active===k?'selected':''}>${esc(t)}</option>`).join('')
+  const choices=(values,label)=>Object.fromEntries([['',label],...values.map(t=>[t,t])])
+  return `<div class="subhead"><div><h2>逐局战绩 · ${selected.length} 场</h2><p class="muted">点击比赛编号核对公开记录。横线表示未参赛或未入选。</p></div>
+    <div class="actions"><select id="type" aria-label="对局类型">${options(types,filter)}</select><select id="map" aria-label="地图">${options(choices(levels,'全部地图'),level)}</select>
+      <select id="month" aria-label="月份">${options(choices(unique(rows,month),'全部月份'),period)}</select></div></div>
+    <div class="games header"><span>北京时间</span><span>地图</span><span>关系</span><span>KK</span><span>TheZero</span><span>比赛编号</span></div>
+    ${selected.slice(page*count,(page+1)*count).map(r=>`<a class="games" href="https://www.aoe2insights.com/match/${r[0]}/" target="_blank" rel="noopener noreferrer">
+      <span>${r[1].slice(0,10)}<small>${r[1].slice(-5)}</small></span><span>${esc(r[2])}</span><span>${vs(r)?'交手':same(r)?'同队':'—'}</span>
+      <span>${mark(r[3])}</span><span>${mark(r[4])}</span><span>${r[0]} ↗</span></a>`).join('')}
+    ${selected.length?`<div class="page"><button data-page="-1" ${page===0?'disabled':''}>上一页</button><span>${page+1} / ${total}</span><button data-page="1" ${page+1===total?'disabled':''}>下一页</button></div>`:'<p class="legend">没有符合条件的对局。<button data-filter="all" class="navlink">清除筛选</button></p>'}`
+}
+function render(){
+  $$('nav button').forEach(el=>el.setAttribute('aria-pressed',el.dataset.tab===tab))
+  $('#detail').innerHTML=({maps,joint,months:timeline,games})[tab]()
+}
+function reset(){filter='all';period='';level='';page=0;apart=false}
+document.addEventListener('click',event=>{
+  const btn=event.target.closest('button')
+  if(!btn||btn.disabled)return
+  const d=btn.dataset
+  if(d.scope){
+    scope=d.scope;reset();display()
+    const url=new URL(location.href);url.searchParams.set('pool',scope)
+    if(location.protocol!=='file:')history.replaceState(null,'',url)
+    return
+  }
+  if(d.tab){tab=d.tab;reset()}
+  if(d.apart!==undefined)apart=d.apart==='1'
+  if(d.filter){tab='games';filter=d.filter;level=d.map||'';period=d.month||'';page=0}
+  if(d.page)page+=Number(d.page)
+  render()
+  if(d.filter||d.page||btn.closest('.tags'))$('#analysis').scrollIntoView()
+})
+$('#detail').addEventListener('change',()=>{
+  filter=$('#type').value;level=$('#map').value;period=$('#month').value;page=0;render()
+})
+display()
+</script>
+</html>
